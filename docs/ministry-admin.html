@@ -215,7 +215,8 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="submit" class="btn btn-gold">➕ إضافة مسجد للسجل المركزي</button>
+            <button type="submit" id="btnRegSubmit" class="btn btn-gold">➕ إضافة مسجد للسجل المركزي</button>
+            <button type="button" id="btnCancelEdit" class="btn btn-outline hidden">✖️ إلغاء التعديل</button>
             <button type="button" id="btnExportCsv" class="btn btn-outline">📥 تصدير السجل (Excel / CSV)</button>
             <button type="button" id="btnExportJson" class="btn btn-outline">📥 تصدير السجل (JSON)</button>
           </div>
@@ -244,15 +245,16 @@
       <div id="catalogCard" class="card hidden">
         <h2>🗄️ 3. قاعدة مساجد الجزائر الكاملة (8,012 مسجداً — OpenStreetMap)</h2>
         <p style="font-size:0.86rem;color:var(--muted);margin-top:0">
-          تُصفّى هذه القاعدة تلقائياً حسب الولاية المختارة أعلاه. يمكنك البحث، تصدير قائمة مساجد الولاية لـ Excel، أو ضغط <strong>«اعتماد»</strong> لملء استمارة السجل الرسمي مباشرة.
+          تُصفّى هذه القاعدة تلقائياً حسب الولاية المختارة أعلاه. يمكنك <strong>تعديل اسم أي مسجد</strong> (مثل تعريب الأسماء الفرنسية) أو <strong>حذف المكررات</strong> أو ضغط <strong>«اعتماد»</strong> لإضافته للسجل الرسمي للمديرية.
         </p>
         <div class="row">
           <input id="catSearch" placeholder="🔍 ابحث باسم المسجد أو البلدية..." />
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
               <input type="checkbox" id="catNamedOnly" style="width:auto;" /> إخفاء «مسجد بدون اسم»
             </label>
             <button type="button" id="btnExportCatCsv" class="btn btn-outline" style="margin:0;padding:8px 12px;font-size:0.82rem;">📥 تصدير الولاية (CSV)</button>
+            <button type="button" id="btnResetCatEdits" class="btn btn-outline" style="margin:0;padding:8px 10px;font-size:0.8rem;">↩️ استرجاع المحذوف</button>
           </div>
         </div>
         <div id="catCountInfo" style="margin:8px 0;font-weight:700;color:var(--gold-bright);font-size:0.9rem;">جاري تحميل قاعدة مساجد الجزائر...</div>
@@ -377,6 +379,26 @@
     }
 
     let allMosquesCatalog = null;
+    let editingRegistryId = null;
+
+    function loadCatOverrides() {
+      try { return JSON.parse(localStorage.getItem("masjidi_cat_overrides") || "{}"); }
+      catch { return {}; }
+    }
+    function saveCatOverrides(obj) {
+      localStorage.setItem("masjidi_cat_overrides", JSON.stringify(obj));
+    }
+    function loadCatDeleted() {
+      try { return JSON.parse(localStorage.getItem("masjidi_cat_deleted") || "{}"); }
+      catch { return {}; }
+    }
+    function saveCatDeleted(obj) {
+      localStorage.setItem("masjidi_cat_deleted", JSON.stringify(obj));
+    }
+    function catKey(m) {
+      return `${m.lat}_${m.lng}`;
+    }
+
     async function ensureCatalogLoaded() {
       if (allMosquesCatalog !== null) return;
       try {
@@ -390,15 +412,23 @@
 
     function getFilteredCatalog() {
       if (!allMosquesCatalog) return [];
+      const overrides = loadCatOverrides();
+      const deleted = loadCatDeleted();
       const wNum = parseInt(activeWilayaId, 10) || 0;
       const q = ($("catSearch").value || "").trim().toLowerCase();
       const namedOnly = $("catNamedOnly").checked;
-      return allMosquesCatalog.filter((m) => {
-        if (wNum > 0 && m.w !== wNum) return false;
-        if (namedOnly && m.n === "مسجد بدون اسم") return false;
-        if (q && !m.n.toLowerCase().includes(q) && !m.c.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      return allMosquesCatalog
+        .filter((m) => !deleted[catKey(m)])
+        .map((m) => {
+          const ov = overrides[catKey(m)];
+          return ov ? { ...m, n: ov.n ?? m.n, c: ov.c ?? m.c } : m;
+        })
+        .filter((m) => {
+          if (wNum > 0 && m.w !== wNum) return false;
+          if (namedOnly && m.n === "مسجد بدون اسم") return false;
+          if (q && !m.n.toLowerCase().includes(q) && !m.c.toLowerCase().includes(q)) return false;
+          return true;
+        });
     }
 
     function renderCatalog() {
@@ -409,20 +439,48 @@
       const tbody = $("catalogTableBody");
       tbody.innerHTML = "";
       list.slice(0, 150).forEach((m) => {
+        const key = catKey(m);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${m.n}</strong></td>
           <td>${m.c}</td>
           <td style="direction:ltr;">${m.lat}, ${m.lng}</td>
-          <td><button type="button" class="btn btn-gold" style="margin:0;padding:5px 10px;font-size:0.8rem;">➕ اعتماد في السجل</button></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-gold act-adopt" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">➕ اعتماد</button>
+            <button type="button" class="btn btn-outline act-edit" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">✏️ تعديل</button>
+            <button type="button" class="btn btn-danger act-del" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">🗑️ حذف</button>
+          </td>
         `;
-        tr.querySelector("button").addEventListener("click", () => {
+        tr.querySelector(".act-adopt").addEventListener("click", () => {
+          editingRegistryId = null;
+          $("btnRegSubmit").textContent = "➕ إضافة مسجد للسجل المركزي";
+          $("btnCancelEdit").classList.add("hidden");
           $("regName").value = m.n === "مسجد بدون اسم" ? "" : m.n;
           $("regCommune").value = m.c;
           $("regLat").value = m.lat;
           $("regLng").value = m.lng;
           $("mosqueRegistryForm").scrollIntoView({ behavior: "smooth" });
-          showStatus("regStatusMsg", `تم نقل بيانات «${m.n}» إلى استمارة السجل الرسمي — أضف اسم الإمام ورمز الشاشة واضغط إضافة.`);
+          showStatus("regStatusMsg", `تم نقل بيانات «${m.n}» إلى استمارة السجل الرسمي — عدّل ما تشاء واضغط «إضافة».`);
+        });
+        tr.querySelector(".act-edit").addEventListener("click", () => {
+          const newName = prompt("اكتب الاسم العربي الصحيح للمسجد:", m.n);
+          if (newName === null) return;
+          const newCommune = prompt("اكتب اسم البلدية:", m.c);
+          if (newCommune === null) return;
+          const overrides = loadCatOverrides();
+          overrides[key] = {
+            n: newName.trim() || m.n,
+            c: newCommune.trim() || m.c
+          };
+          saveCatOverrides(overrides);
+          renderCatalog();
+        });
+        tr.querySelector(".act-del").addEventListener("click", () => {
+          if (!confirm(`هل تريد حذف «${m.n}» من قائمة العرض؟`)) return;
+          const deleted = loadCatDeleted();
+          deleted[key] = true;
+          saveCatDeleted(deleted);
+          renderCatalog();
         });
         tbody.appendChild(tr);
       });
@@ -430,6 +488,11 @@
 
     $("catSearch").addEventListener("input", renderCatalog);
     $("catNamedOnly").addEventListener("change", renderCatalog);
+    $("btnResetCatEdits").addEventListener("click", () => {
+      if (!confirm("هل تريد استرجاع جميع المساجد المحذوفة من قائمة العرض؟")) return;
+      localStorage.removeItem("masjidi_cat_deleted");
+      renderCatalog();
+    });
     $("btnExportCatCsv").addEventListener("click", () => {
       const list = getFilteredCatalog();
       const header = "mosqueName,wilayaCode,communeName,latitude,longitude\n";
@@ -438,6 +501,16 @@
       ).join("\n");
       downloadFile(`algeria-mosques-wilaya-${activeWilayaId}.csv`, "\uFEFF" + header + rows, "text/csv;charset=utf-8");
     });
+
+    function clearRegistryForm() {
+      editingRegistryId = null;
+      $("btnRegSubmit").textContent = "➕ إضافة مسجد للسجل المركزي";
+      $("btnCancelEdit").classList.add("hidden");
+      $("regName").value = "";
+      $("regImam").value = "";
+      $("regSyncCode").value = "";
+    }
+    $("btnCancelEdit").addEventListener("click", clearRegistryForm);
 
     async function loadRegistry() {
       if (!currentUser) return;
@@ -464,15 +537,33 @@
           <td>${item.imamName || "—"}</td>
           <td style="direction:ltr;">${item.syncCode || "—"}</td>
           <td>${statusMap[item.status] || item.status}</td>
-          <td><button class="btn btn-danger" data-del="${item.id}">حذف</button></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-outline reg-edit" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">✏️ تعديل</button>
+            <button type="button" class="btn btn-danger reg-del" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">🗑️ حذف</button>
+          </td>
         `;
-        tbody.appendChild(tr);
-      });
-      tbody.querySelectorAll("button[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          await deleteDoc(doc(db, "directorate_mosques", btn.dataset.del));
+        tr.querySelector(".reg-edit").addEventListener("click", () => {
+          editingRegistryId = item.id;
+          $("regName").value = item.mosqueName || "";
+          $("regCommune").value = item.communeName || "";
+          $("regCategory").value = item.category || "مسجد جامع";
+          $("regLat").value = item.latitude ?? 34.6728;
+          $("regLng").value = item.longitude ?? 3.2630;
+          $("regImam").value = item.imamName || "";
+          $("regSyncCode").value = item.syncCode || "";
+          $("regStatus").value = item.status || "active";
+          $("btnRegSubmit").textContent = "💾 حفظ التعديل على المسجد";
+          $("btnCancelEdit").classList.remove("hidden");
+          $("mosqueRegistryForm").scrollIntoView({ behavior: "smooth" });
+          showStatus("regStatusMsg", `✏️ وضع التعديل لـ «${item.mosqueName}» — عدّل الحقول واضغط «حفظ التعديل».`);
+        });
+        tr.querySelector(".reg-del").addEventListener("click", async () => {
+          if (!confirm(`هل أنت متأكد من حذف «${item.mosqueName}» من السجل الرسمي؟`)) return;
+          await deleteDoc(doc(db, "directorate_mosques", item.id));
+          if (editingRegistryId === item.id) clearRegistryForm();
           await loadRegistry();
         });
+        tbody.appendChild(tr);
       });
     }
 
@@ -525,8 +616,10 @@
     $("mosqueRegistryForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const entryId = "M_" + activeWilayaId + "_" + Date.now();
-      const wCode = Math.max(1, Math.min(58, parseInt(activeWilayaId, 10) || 17));
+      const isEdit = Boolean(editingRegistryId);
+      const entryId = editingRegistryId || ("M_" + activeWilayaId + "_" + Date.now());
+      const existing = isEdit ? registryEntries.find((x) => x.id === editingRegistryId) : null;
+      const wCode = existing ? existing.wilayaCode : Math.max(1, Math.min(58, parseInt(activeWilayaId, 10) || 17));
       const payload = {
         adminUid: currentUser.uid,
         updatedAt: Date.now(),
@@ -542,10 +635,8 @@
       };
       try {
         await setDoc(doc(db, "directorate_mosques", entryId), payload);
-        $("regName").value = "";
-        $("regImam").value = "";
-        $("regSyncCode").value = "";
-        showStatus("regStatusMsg", "✅ تمت إضافة المسجد إلى السجل المركزي بنجاح.");
+        clearRegistryForm();
+        showStatus("regStatusMsg", isEdit ? "✅ تم حفظ التعديلات على المسجد بنجاح." : "✅ تمت إضافة المسجد إلى السجل المركزي بنجاح.");
         await loadRegistry();
       } catch (err) {
         showStatus("regStatusMsg", "تعذر الحفظ: " + err.message, true);
