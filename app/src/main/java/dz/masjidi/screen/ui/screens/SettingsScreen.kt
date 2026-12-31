@@ -976,6 +976,37 @@ fun SettingsScreen(
                             }
                         }
                     }
+
+                    item {
+                        SectionHeader("حول تطبيق «شاشة مسجدي»")
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0x8807331E))
+                                .border(1.5.dp, palette.goldBright, RoundedCornerShape(14.dp))
+                                .padding(14.dp)
+                        ) {
+                            Text(
+                                text = "هذا التطبيق مجاني 100% في سبيل الله — صدقة جارية على والدي (رحمه الله)",
+                                color = palette.goldBright,
+                                fontFamily = fonts.calligraphic,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = "تصميم: حميدي البشير  •  للتواصل والدعم: 0696380965",
+                                color = Color.White,
+                                fontFamily = fonts.numeric,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 16.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }

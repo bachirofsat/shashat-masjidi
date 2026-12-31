@@ -151,6 +151,13 @@ fun MosqueDoorPosterScreen(
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 13.sp
                     )
+                    Text(
+                        text = "مجاني في سبيل الله (صدقة جارية على والدي) • تصميم: حميدي البشير • هاتف: 0696380965",
+                        color = palette.goldBright,
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
                 }
 
                 TvActionCard(onClick = onBack, containerColor = Color(0x88000000)) {
