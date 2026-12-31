@@ -271,6 +271,8 @@ fun SettingsScreen(
     onTestDownloadLink: (String) -> Unit,
     onOpenLandingPreview: () -> Unit,
     onOpenDoorPoster: () -> Unit,
+    appVersionLabel: String,
+    onCheckUpdateNow: () -> Unit,
     onChangePin: (String) -> Unit,
     onOpenPrintableQr: () -> Unit,
     onTestAdhanRegular: () -> Unit,
@@ -973,6 +975,32 @@ fun SettingsScreen(
                             }
                             TvActionCard(onClick = onImportSettings, containerColor = palette.cardActiveBg, modifier = Modifier.weight(1f)) {
                                 Text("📂 استيراد الإعدادات من ملف JSON", color = palette.goldBright, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                    }
+
+                    item {
+                        SectionHeader("التحديث التلقائي للتطبيق (عند توفر الأنترنت فقط)")
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            ToggleCard(
+                                label = "فحص التحديثات تلقائياً",
+                                checked = settings.autoCheckUpdates,
+                                onToggle = { onUpdate(settings.copy(autoCheckUpdates = !settings.autoCheckUpdates)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            TvActionCard(
+                                onClick = onCheckUpdateNow,
+                                containerColor = Color(0xFF145C39),
+                                borderColor = palette.goldBright,
+                                modifier = Modifier.weight(1.1f)
+                            ) {
+                                Text(
+                                    text = "🔄 التحقق من وجود تحديث الآن ($appVersionLabel)",
+                                    color = palette.goldBright,
+                                    fontFamily = fonts.body,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 13.sp
+                                )
                             }
                         }
                     }

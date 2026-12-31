@@ -23,8 +23,12 @@ import dz.masjidi.screen.data.*
 import dz.masjidi.screen.ui.components.ZelligeBackground
 import dz.masjidi.screen.ui.screens.*
 import dz.masjidi.screen.ui.theme.ProvideMasjidiTheme
+import dz.masjidi.screen.update.AppUpdateManager
+import dz.masjidi.screen.update.RemoteUpdateInfo
+import dz.masjidi.screen.update.UpdateCheckResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 
@@ -39,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var imamAuth: ImamAuthManager
     private lateinit var mosqueDb: MosqueDatabaseHelper
     private lateinit var quranDb: QuranDatabaseHelper
+    private lateinit var updateManager: AppUpdateManager
 
     // Observed by Compose whenever a deep link arrives via onCreate or onNewIntent
     private val incomingDeepLink = mutableStateOf<Uri?>(null)
@@ -55,6 +60,7 @@ class MainActivity : ComponentActivity() {
         imamAuth = ImamAuthManager(this)
         mosqueDb = MosqueDatabaseHelper(this)
         quranDb = QuranDatabaseHelper(this)
+        updateManager = AppUpdateManager(this)
 
         extractDeepLink(intent)
 
@@ -66,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     imamAuth = imamAuth,
                     mosqueDb = mosqueDb,
                     quranDb = quranDb,
+                    updateManager = updateManager,
                     incomingDeepLink = incomingDeepLink.value,
                     onConsumeDeepLink = { incomingDeepLink.value = null }
                 )
@@ -112,12 +119,21 @@ private fun ShashatMasjidiApp(
     imamAuth: ImamAuthManager,
     mosqueDb: MosqueDatabaseHelper,
     quranDb: QuranDatabaseHelper,
+    updateManager: AppUpdateManager,
     incomingDeepLink: Uri?,
     onConsumeDeepLink: () -> Unit
 ) {
     var settings by remember { mutableStateOf(settingsRepo.load()) }
     var currentScreen by remember { mutableStateOf(AppScreen.MAIN) }
     var statusMessage by remember { mutableStateOf("") }
+    val coroutineScope = rememberCoroutineScope()
+
+    // OTA Auto-Update state
+    var pendingUpdateInfo by remember { mutableStateOf<RemoteUpdateInfo?>(null) }
+    var isDownloadingUpdate by remember { mutableStateOf(false) }
+    var updateDownloadPct by remember { mutableIntStateOf(0) }
+    var updateStatusText by remember { mutableStateOf("") }
+    var needsInstallPerm by remember { mutableStateOf(false) }
 
     // One-time background GeoJSON -> SQLite import on first run only (never loads full DB into RAM)
     LaunchedEffect(Unit) {
@@ -125,6 +141,20 @@ private fun ShashatMasjidiApp(
             if (!mosqueDb.isPopulated()) {
                 mosqueDb.ensureImported()
             }
+        }
+    }
+
+    // Silent background OTA update check (10s after start, then every 6 hours; zero impact when offline)
+    LaunchedEffect(settings.autoCheckUpdates) {
+        if (!settings.autoCheckUpdates) return@LaunchedEffect
+        delay(10_000L)
+        while (true) {
+            val res = withContext(Dispatchers.IO) { updateManager.checkForUpdate() }
+            if (res is UpdateCheckResult.UpdateAvailable) {
+                pendingUpdateInfo = res.info
+                updateStatusText = ""
+            }
+            delay(6 * 60 * 60 * 1000L)
         }
     }
 
@@ -491,6 +521,26 @@ private fun ShashatMasjidiApp(
                     onTestDownloadLink = { url -> openExternalUrl(url) },
                     onOpenLandingPreview = { currentScreen = AppScreen.LANDING_PREVIEW },
                     onOpenDoorPoster = { currentScreen = AppScreen.DOOR_POSTER },
+                    appVersionLabel = "v${updateManager.getCurrentVersionName()}",
+                    onCheckUpdateNow = {
+                        statusMessage = "جاري التحقق من وجود تحديث..."
+                        coroutineScope.launch {
+                            when (val res = withContext(Dispatchers.IO) { updateManager.checkForUpdate() }) {
+                                is UpdateCheckResult.UpdateAvailable -> {
+                                    statusMessage = "يوجد تحديث جديد v${res.info.versionName}!"
+                                    updateStatusText = ""
+                                    needsInstallPerm = false
+                                    pendingUpdateInfo = res.info
+                                }
+                                is UpdateCheckResult.UpToDate -> {
+                                    statusMessage = "أنت تستخدم أحدث إصدار بالفعل (v${res.currentVersionName})"
+                                }
+                                is UpdateCheckResult.OfflineOrError -> {
+                                    statusMessage = res.reason
+                                }
+                            }
+                        }
+                    },
                     onChangePin = { newPin ->
                         if (imamAuth.updatePin(newPin)) {
                             statusMessage = "تم تحديث رمز PIN السري بنجاح"
@@ -644,6 +694,56 @@ private fun ShashatMasjidiApp(
                     onExitSilence = {
                         activeSilencePrayer = null
                         silenceRemainingSec = 0
+                    }
+                )
+            }
+            // OTA Auto-Update Overlay (never interrupts Adhan or Prayer Silence)
+            val updateInfo = pendingUpdateInfo
+            if (updateInfo != null && activeAdhanPrayer == null && activeSilencePrayer == null) {
+                AppUpdateOverlay(
+                    updateInfo = updateInfo,
+                    isDownloading = isDownloadingUpdate,
+                    downloadPercent = updateDownloadPct,
+                    updateStatusText = updateStatusText,
+                    needsInstallPermission = needsInstallPerm,
+                    onGrantInstallPermission = {
+                        updateManager.openInstallPermissionSettings()
+                        needsInstallPerm = false
+                        updateStatusText = "بعد تفعيل الإذن، اضغط «تحميل وتثبيت التحديث الآن»"
+                    },
+                    onStartDownloadAndInstall = {
+                        if (!updateManager.canRequestPackageInstalls()) {
+                            needsInstallPerm = true
+                            updateStatusText = "يرجى السماح لتطبيق «شاشة مسجدي» بتثبيت التحديثات مرة واحدة فقط"
+                            return@AppUpdateOverlay
+                        }
+                        isDownloadingUpdate = true
+                        updateDownloadPct = 0
+                        updateStatusText = ""
+                        coroutineScope.launch {
+                            val file = withContext(Dispatchers.IO) {
+                                updateManager.downloadApk(updateInfo.apkUrl) { pct ->
+                                    updateDownloadPct = pct
+                                }
+                            }
+                            isDownloadingUpdate = false
+                            if (file != null) {
+                                val launched = updateManager.launchApkInstaller(file)
+                                if (launched) {
+                                    updateStatusText = "تم تجهيز التحديث — اضغط «تحديث / Install» لإتمام التثبيت"
+                                } else {
+                                    updateStatusText = "تعذر فتح المثبّت، تأكد من صلاحية تثبيت التطبيقات"
+                                }
+                            } else {
+                                updateStatusText = "تعذر تحميل ملف التحديث، تحقق من اتصال الأنترنت وحاول مجدداً"
+                            }
+                        }
+                    },
+                    onDismiss = {
+                        if (!isDownloadingUpdate) {
+                            pendingUpdateInfo = null
+                            updateStatusText = ""
+                        }
                     }
                 )
             }

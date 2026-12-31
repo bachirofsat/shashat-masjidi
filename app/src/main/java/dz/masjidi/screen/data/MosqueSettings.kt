@@ -99,7 +99,8 @@ data class MosqueSettings(
 
     // Worshippers App Download & Landing Page URLs
     val appDownloadUrl: String = DEFAULT_APK_DOWNLOAD_URL,
-    val landingPageBaseUrl: String = DEFAULT_LANDING_PAGE_URL
+    val landingPageBaseUrl: String = DEFAULT_LANDING_PAGE_URL,
+    val autoCheckUpdates: Boolean = true
 ) {
     fun prayerOffsets(): PrayerOffsets = PrayerOffsets(
         fajr = fajrOffset,
@@ -175,6 +176,7 @@ data class MosqueSettings(
         obj.put("qrExpiryMinutes", qrExpiryMinutes)
         obj.put("appDownloadUrl", appDownloadUrl)
         obj.put("landingPageBaseUrl", landingPageBaseUrl)
+        obj.put("autoCheckUpdates", autoCheckUpdates)
         return obj.toString(2)
     }
 
@@ -184,7 +186,7 @@ data class MosqueSettings(
         const val DEFAULT_LANDING_PAGE_URL =
             "https://bachirofsat.github.io/shashat-masjidi/"
         const val DOWNLOADER_CODE = "6549653"
-        const val APP_VERSION_LABEL = "v1.2"
+        const val APP_VERSION_LABEL = "v1.3"
         const val APP_SIZE_LABEL = "16.2 MB"
 
         fun fromJson(jsonStr: String): MosqueSettings {
@@ -247,7 +249,8 @@ data class MosqueSettings(
                 appDownloadUrl = obj.optString("appDownloadUrl", d.appDownloadUrl).let { raw ->
                     if (raw.isBlank() || raw.contains("1gfQ9JsxHEYtmzmF4Jlr2h0vbtDR7eU84")) DEFAULT_APK_DOWNLOAD_URL else raw
                 },
-                landingPageBaseUrl = obj.optString("landingPageBaseUrl", d.landingPageBaseUrl).ifBlank { DEFAULT_LANDING_PAGE_URL }
+                landingPageBaseUrl = obj.optString("landingPageBaseUrl", d.landingPageBaseUrl).ifBlank { DEFAULT_LANDING_PAGE_URL },
+                autoCheckUpdates = obj.optBoolean("autoCheckUpdates", d.autoCheckUpdates)
             )
         }
     }
