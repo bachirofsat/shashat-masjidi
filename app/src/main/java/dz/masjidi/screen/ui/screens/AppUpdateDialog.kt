@@ -3,7 +3,9 @@ package dz.masjidi.screen.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,40 +37,43 @@ fun AppUpdateOverlay(
 ) {
     val palette = LocalMasjidiPalette.current
     val fonts = LocalMasjidiFonts.current
+    val notesScroll = rememberScrollState()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xEE041B10))
-            .padding(20.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
-                .widthIn(min = 340.dp, max = 560.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .widthIn(min = 320.dp, max = 560.dp)
+                .fillMaxHeight(0.94f)
+                .wrapContentHeight(Alignment.CenterVertically)
+                .clip(RoundedCornerShape(20.dp))
                 .background(palette.cardBg)
-                .border(2.dp, palette.goldBright, RoundedCornerShape(22.dp))
-                .padding(22.dp)
+                .border(2.dp, palette.goldBright, RoundedCornerShape(20.dp))
+                .padding(horizontal = 18.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Zellige3DIcon(type = ZelligeIconType.MOSQUE, size = 44.dp)
+                Zellige3DIcon(type = ZelligeIconType.MOSQUE, size = 38.dp)
                 Column {
                     Text(
                         text = "تحديث جديد متوفر لتطبيق «شاشة مسجدي»",
                         color = palette.goldBright,
                         fontFamily = fonts.calligraphic,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 23.sp
+                        fontSize = 20.sp
                     )
                     Text(
                         text = "الإصدار الجديد: v${updateInfo.versionName} (Build ${updateInfo.versionCode})",
                         color = Color(0xFF7BED9F),
                         fontFamily = fonts.numeric,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -76,17 +81,19 @@ fun AppUpdateOverlay(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0x66000000))
                     .border(1.dp, palette.gold.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-                    .padding(12.dp)
+                    .verticalScroll(notesScroll)
+                    .padding(10.dp)
             ) {
                 Text(
                     text = updateInfo.releaseNotes,
                     color = palette.ivory,
                     fontFamily = fonts.body,
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
                 )
             }
 
