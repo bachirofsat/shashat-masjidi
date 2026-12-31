@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاشة مسجدي — مواقيت الصلاة</title>
+  <style>
+    :root {
+      --bg-deep: #052215;
+      --bg-mid: #0B3D26;
+      --card: rgba(10, 53, 33, 0.9);
+      --card-active: rgba(17, 89, 56, 0.96);
+      --gold: #D4AF37;
+      --gold-bright: #F6DC7F;
+      --ivory: #FBF8F1;
+      --muted: #CDE2D6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-mid), var(--bg-deep));
+      color: var(--ivory);
+      min-height: 100vh;
+      padding: 18px 14px 36px;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212,175,55,0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(19,104,65,0.22) 0%, transparent 50%),
+        linear-gradient(180deg, #093521 0%, #052014 100%);
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero {
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .basmala {
+      color: var(--gold-bright);
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .mosque-name {
+      color: var(--gold);
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .location {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+    .next-box {
+      margin-top: 14px;
+      background: var(--card-active);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: inline-block;
+    }
+    .next-label {
+      color: var(--gold-bright);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .next-countdown {
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .prayer-card {
+      background: var(--card);
+      border: 1.2px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px 16px 10px 10px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .prayer-card.active {
+      background: linear-gradient(180deg, #1A7247, #0D4B2D);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 0 18px rgba(246, 220, 127, 0.25);
+    }
+    .prayer-title {
+      color: var(--gold-bright);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .prayer-time {
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .cta-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-download {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #F6DC7F, #D4AF37);
+      color: #062516;
+      font-size: 1.22rem;
+      font-weight: 900;
+      padding: 16px 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    }
+    .btn-map {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--gold-bright);
+      border: 1.6px solid var(--gold);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 14px;
+    }
+    .meta-badge {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .steps {
+      background: var(--card);
+      border: 1.2px solid rgba(212, 175, 55, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .steps h2 {
+      color: var(--gold-bright);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+    .steps ol {
+      padding-right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: var(--ivory);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      opacity: 0.85;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="mosqueName" class="mosque-name">مسجد الرحمن</div>
+      <div id="mosqueLocation" class="location">الجزائر — وزارة الشؤون الدينية والأوقاف</div>
+      <div class="next-box">
+        <div id="nextLabel" class="next-label">الصلاة القادمة</div>
+        <div id="nextCountdown" class="next-countdown">--:--</div>
+      </div>
+    </div>
+
+    <div class="prayers-grid" id="prayersGrid"></div>
+
+    <div class="cta-box">
+      <a id="downloadBtn" class="btn-download" href="https://github.com/bachirofsat/shashat-masjidi/releases/latest/download/shashat-masjidi.apk">
+        ⬇️ حمّل التطبيق في هاتفك
+      </a>
+      <div id="appMeta" class="meta-badge">تطبيق شاشة مسجدي • النسخة v1.2 • الحجم 14.9 MB • يعمل بدون أنترنت</div>
+      <div style="text-align:center; background:rgba(10,53,33,0.92); border:1.5px solid #F6DC7F; border-radius:12px; padding:10px; font-weight:800; color:#7BED9F; font-size:0.98rem;">
+        📺 لتثبيت التطبيق على شاشة TV Box (تطبيق Downloader): أدخل الكود <span id="downloaderCode" style="color:#F6DC7F; font-size:1.15rem; letter-spacing:1px;">1561570</span>
+      </div>
+      <a id="mapBtn" class="btn-map" href="https://www.google.com/maps/search/?api=1&query=36.7358,3.1369" target="_blank" rel="noopener">
+        📍 موقع المسجد في الخريطة
+      </a>
+    </div>
+
+    <div class="steps">
+      <h2>خطوات التثبيت والتشغيل على هاتفك:</h2>
+      <ol>
+        <li>اضغط على زر <strong>«حمّل التطبيق في هاتفك»</strong> أعلاه لتنزيل ملف التطبيق مباشرة.</li>
+        <li>افتح الملف بعد التحميل و<strong>اسمح بالتثبيت</strong> من هذا المصدر إن طلب الهاتف ذلك.</li>
+        <li>افتح تطبيق <strong>«شاشة مسجدي»</strong> وفعّل تذكير الأذان.</li>
+        <li>سيكون التطبيق مضبوطاً على مواقيت هذا المسجد ويعمل 100% بدون أنترنت.</li>
+      </ol>
+    </div>
+
+    <div class="footer">
+      طريقة الحساب: وزارة الشؤون الدينية والأوقاف الجزائرية (الفجر 18° • العشاء 17° • العصر مالكي)<br />
+      بيانات المواقع من OpenStreetMap بترخيص ODbL، والمرجع الرسمي هو مديرية الشؤون الدينية والأوقاف لولايتك.
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_APK_URL = "https://github.com/bachirofsat/shashat-masjidi/releases/latest/download/shashat-masjidi.apk";
+    const params = new URLSearchParams(window.location.search);
+
+    const mosqueName = params.get("name") || "مسجد الرحمن";
+    const wilaya = params.get("wilaya") || "الجزائر";
+    const commune = params.get("commune") || "المحمدية";
+    const lat = parseFloat(params.get("lat") || "36.7358");
+    const lng = parseFloat(params.get("lng") || "3.1369");
+    const dlUrl = params.get("dl") || DEFAULT_APK_URL;
+    const version = params.get("ver") || "v1.2";
+    const sizeText = params.get("size") || "14.9 MB";
+
+    document.title = mosqueName + " — شاشة مسجدي";
+    document.getElementById("mosqueName").textContent = mosqueName;
+    document.getElementById("mosqueLocation").textContent = "بلدية " + commune + " — ولاية " + wilaya;
+    document.getElementById("downloadBtn").href = dlUrl;
+    document.getElementById("appMeta").textContent = "تطبيق شاشة مسجدي • النسخة " + version + " • الحجم " + sizeText + " • يعمل بدون أنترنت";
+    document.getElementById("mapBtn").href = "https://www.google.com/maps/search/?api=1&query=" + lat.toFixed(6) + "," + lng.toFixed(6);
+
+    // Astronomical fallback calculation (Algeria: Fajr 18, Isha 17, Maliki Asr) if times aren't passed in query
+    function rad(d) { return d * Math.PI / 180; }
+    function deg(r) { return r * 180 / Math.PI; }
+    function fixAngle(a) { return ((a % 360) + 360) % 360; }
+    function fixHour(a) { return ((a % 24) + 24) % 24; }
+    function julianDate(y, m, d) {
+      if (m <= 2) { y -= 1; m += 12; }
+      const A = Math.floor(y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+    }
+    function sunPos(jd) {
+      const D = jd - 2451545.0;
+      const g = fixAngle(357.529 + 0.98560028 * D);
+      const q = fixAngle(280.459 + 0.98564736 * D);
+      const L = fixAngle(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)));
+      const e = 23.439 - 0.00000036 * D;
+      const RA = deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15;
+      const eqt = q / 15 - fixHour(RA);
+      const decl = deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L))));
+      return { decl, eqt };
+    }
+    function sunTime(jd, angle, rising, tz) {
+      const { decl, eqt } = sunPos(jd);
+      const noon = fixHour(12 - eqt);
+      const cosV = Math.max(-1, Math.min(1, (-Math.sin(rad(angle)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat)))));
+      const t = deg(Math.acos(cosV)) / 15;
+      return (rising ? noon - t : noon + t) + tz - lng / 15;
+    }
+    function asrTime(jd, tz) {
+      const { decl, eqt } = sunPos(jd);
+      const noon = fixHour(12 - eqt);
+      const alt = deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - decl))))));
+      const cosV = Math.max(-1, Math.min(1, (Math.sin(rad(alt)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat)))));
+      return noon + deg(Math.acos(cosV)) / 15 + tz - lng / 15;
+    }
+    function fmtMin(m) {
+      const n = ((Math.round(m) % 1440) + 1440) % 1440;
+      return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+    }
+
+    const now = new Date();
+    const tz = -now.getTimezoneOffset() / 60;
+    const jd = julianDate(now.getFullYear(), now.getMonth() + 1, now.getDate()) - lng / (15 * 24);
+    const { eqt } = sunPos(jd + 0.5);
+    const dhuhrH = fixHour(12 - eqt) + tz - lng / 15;
+
+    const prayers = [
+      { key: "fajr", label: "الفجر", time: params.get("fajr") || fmtMin(sunTime(jd + 5/24, 18, true, tz) * 60) },
+      { key: "sunrise", label: "الشروق", time: params.get("sunrise") || fmtMin(sunTime(jd + 6/24, 0.833, true, tz) * 60) },
+      { key: "dhuhr", label: "الظهر", time: params.get("dhuhr") || fmtMin(dhuhrH * 60 + 1) },
+      { key: "asr", label: "العصر", time: params.get("asr") || fmtMin(asrTime(jd + 15/24, tz) * 60) },
+      { key: "maghrib", label: "المغرب", time: params.get("maghrib") || fmtMin(sunTime(jd + 18/24, 0.833, false, tz) * 60) },
+      { key: "isha", label: "العشاء", time: params.get("isha") || fmtMin(sunTime(jd + 19/24, 17, false, tz) * 60) }
+    ];
+
+    function toSeconds(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function render() {
+      const d = new Date();
+      const nowSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+      let next = prayers[0];
+      let rem = toSeconds(prayers[0].time) + 86400 - nowSec;
+      for (const p of prayers) {
+        const s = toSeconds(p.time);
+        if (s > nowSec) {
+          next = p;
+          rem = s - nowSec;
+          break;
+        }
+      }
+      const h = Math.floor(rem / 3600);
+      const m = Math.floor((rem % 3600) / 60);
+      const s = rem % 60;
+      document.getElementById("nextLabel").textContent = "المتبقي لصلاة " + next.label;
+      document.getElementById("nextCountdown").textContent =
+        (h > 0 ? String(h).padStart(2, "0") + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+
+      const grid = document.getElementById("prayersGrid");
+      grid.innerHTML = prayers.map(p => `
+        <div class="prayer-card ${p.key === next.key ? "active" : ""}">
+          <div class="prayer-title">${p.label}</div>
+          <div class="prayer-time">${p.time}</div>
+        </div>
+      `).join("");
+    }
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
