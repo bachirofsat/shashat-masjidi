@@ -4,3 +4,4 @@ build/
 local.properties
 *.apk
 .idea/
+!docs/shashat-masjidi.apk
