@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>دراسة مشروع تطبيق شاشة مسجدي — مديرية الشؤون الدينية والأوقاف لولاية الجلفة</title>
+<style>
+  @font-face {
+    font-family: 'Qandusi';
+    src: url('file:///home/antigravity/shashat-masjidi/app/src/main/res/font/qandusi_calligraphy.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 11mm 12mm 11mm 12mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Naskh Arabic", "Amiri", "DejaVu Sans", "Segoe UI", Tahoma, sans-serif;
+    color: #13221a;
+    background: #ffffff;
+    font-size: 10.5pt;
+    line-height: 1.54;
+  }
+  .page {
+    page-break-after: always;
+    position: relative;
+    min-height: 272mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Cover Page */
+  .cover-frame {
+    flex: 1;
+    border: 3px solid #0b462b;
+    border-radius: 10px;
+    padding: 6.5mm;
+    position: relative;
+    background: linear-gradient(180deg, #f9fcf9 0%, #ffffff 45%, #f5faf6 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-inner-border {
+    position: absolute;
+    inset: 3.5mm;
+    border: 1.5px solid #c9a227;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .republic-header {
+    text-align: center;
+    border-bottom: 2px solid #c9a227;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .republic-header .rep {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #06341e;
+  }
+  .republic-header .min {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0d5130;
+    margin-top: 2px;
+  }
+  .republic-header .dir {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #8b6914;
+    margin-top: 2px;
+  }
+  .cover-center {
+    text-align: center;
+    padding: 5mm 4mm;
+  }
+  .cover-tag {
+    display: inline-block;
+    background: #06341e;
+    color: #f7df87;
+    padding: 5px 22px;
+    border-radius: 999px;
+    border: 1.5px solid #c9a227;
+    font-size: 11.5pt;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .cover-title-qandusi {
+    font-family: 'Qandusi', "Amiri", serif;
+    font-size: 36pt;
+    color: #06341e;
+    margin: 6px 0 8px;
+    line-height: 1.3;
+  }
+  .cover-subtitle {
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: #174c31;
+    margin: 0 auto 14px;
+    max-width: 92%;
+  }
+  .cover-desc {
+    font-size: 11.5pt;
+    color: #36493e;
+    max-width: 88%;
+    margin: 0 auto;
+    background: #eef6f1;
+    border-right: 4px solid #c9a227;
+    padding: 10px 14px;
+    border-radius: 6px;
+    text-align: justify;
+  }
+  .cover-meta {
+    background: #06341e;
+    color: #f8f4e3;
+    border: 2px solid #c9a227;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 10.8pt;
+  }
+  .cover-meta table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .cover-meta td {
+    padding: 4px 6px;
+    vertical-align: top;
+  }
+  .cover-meta td.k {
+    color: #f7df87;
+    font-weight: 700;
+    width: 34%;
+  }
+  .sadaqah-banner {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #8b6914;
+  }
+
+  /* Running Header & Footer for Inner Pages */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #0b462b;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    font-size: 9.2pt;
+    color: #0b462b;
+    font-weight: 700;
+  }
+  .page-header .gold { color: #8b6914; }
+  .page-footer {
+    margin-top: auto;
+    border-top: 1px solid #c9a227;
+    padding-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.8pt;
+    color: #4b5e53;
+  }
+
+  h2 {
+    font-size: 14.5pt;
+    color: #ffffff;
+    background: linear-gradient(90deg, #0d5130 0%, #06341e 100%);
+    border-right: 5px solid #d4af37;
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin: 0 0 10px 0;
+  }
+  h3 {
+    font-size: 12pt;
+    color: #06341e;
+    margin: 10px 0 5px 0;
+    border-bottom: 1px solid #d7e5dc;
+    padding-bottom: 2px;
+  }
+  p { margin: 0 0 7px 0; text-align: justify; }
+  ul, ol { margin: 4px 0 8px 0; padding-right: 18px; }
+  li { margin-bottom: 4px; text-align: justify; }
+
+  .box {
+    background: #f4f9f6;
+    border: 1px solid #bdd6c6;
+    border-right: 4px solid #0b462b;
+    border-radius: 6px;
+    padding: 7px 11px;
+    margin-bottom: 7px;
+  }
+  .box-gold {
+    background: #fdfaf0;
+    border: 1px solid #e6d18a;
+    border-right: 4px solid #c9a227;
+    border-radius: 6px;
+    padding: 7px 11px;
+    margin-bottom: 7px;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px;
+    font-size: 9.8pt;
+  }
+  table.data-table th {
+    background: #06341e;
+    color: #f7df87;
+    padding: 6px 8px;
+    border: 1px solid #0b462b;
+    text-align: right;
+  }
+  table.data-table td {
+    padding: 4.5px 7px;
+    border: 1px solid #c9dbd0;
+    vertical-align: top;
+  }
+  table.data-table tr:nth-child(even) td {
+    background: #f5faf7;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mini-card {
+    background: #f7fbf8;
+    border: 1px solid #c5dacd;
+    border-top: 3px solid #0b462b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 9.8pt;
+  }
+  .mini-card strong {
+    display: block;
+    color: #06341e;
+    margin-bottom: 3px;
+    font-size: 10.4pt;
+  }
+  .qr-card {
+    text-align: center;
+    background: #ffffff;
+    border: 1.5px solid #c9a227;
+    border-radius: 8px;
+    padding: 8px;
+    font-size: 9.2pt;
+  }
+  .qr-card img {
+    width: 105px;
+    height: 105px;
+    display: block;
+    margin: 0 auto 5px;
+  }
+  .arch-box {
+    background: #f8fbf9;
+    border: 1.5px solid #0b462b;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    margin: 8px 0;
+  }
+  .sig-box {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1.5px dashed #0b462b;
+    padding-top: 10px;
+    font-size: 10.5pt;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER ==================== -->
+<div class="page">
+  <div class="cover-frame">
+    <div class="cover-inner-border"></div>
+
+    <div class="republic-header">
+      <div class="rep">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+      <div class="min">وزارة الشؤون الدينية والأوقاف</div>
+      <div class="dir">مديرية الشؤون الدينية والأوقاف لولاية الجلفة</div>
+    </div>
+
+    <div class="cover-center">
+      <div class="cover-tag">ملف دراسة مشروع رقمي مقترح للتبني والتعميم</div>
+      <div style="font-size:13pt;color:#8b6914;font-weight:700;margin-bottom:4px;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="cover-title-qandusi">شاشة مسجدي</div>
+      <div class="cover-subtitle">
+        المنظومة الجزائرية الذكية والمجانية لشاشات مواقيت الصلاة في المساجد، المصحف الشريف برواية ورش، والتواصل المسجدي عن بُعد
+      </div>
+      <div class="cover-desc">
+        دراسة تقنية وتنظيمية واقتصادية متكاملة لتطبيق أندرويد وطني جاهز للتشغيل الفوري على أجهزة التلفاز (TV Box) والهواتف الذكية، مصمّم وفق المرجعية الدينية الوطنية الجزائرية وقوانين وزارة الشؤون الدينية والأوقاف، ويُقدَّم كمبادرة مجانية 100% للقطاع لبدء التجربة النموذجية بمساجد ولاية الجلفة تمهيداً لتعميمه وطنياً.
+      </div>
+    </div>
+
+    <div>
+      <div class="cover-meta">
+        <table>
+          <tr><td class="k">الجهة المقدَّم إليها الملف:</td><td>السيد مدير الشؤون الدينية والأوقاف لولاية الجلفة (للنظر والرفع إلى الوزارة الوصية)</td></tr>
+          <tr><td class="k">صاحب المبادرة والمطوّر:</td><td>حميدي البشير — مطور ومصمم تطبيق «شاشة مسجدي»</td></tr>
+          <tr><td class="k">الصفة المالية للمشروع:</td><td>مجاني 100% في سبيل الله — صدقة جارية على والده (رحمه الله) — دون أي مقابل مادي</td></tr>
+          <tr><td class="k">الإصدار الجاهز للمعاينة:</td><td>الإصدار v1.5.0 (يعمل 100% بدون أنترنت + تحكم عن بُعد من جوال الإمام + تحديث تلقائي)</td></tr>
+          <tr><td class="k">معلومات التواصل والتنسيق:</td><td>الهاتف: 0696380965 &nbsp;|&nbsp; البريد: bachirofsat@gmail.com</td></tr>
+          <tr><td class="k">تاريخ إعداد الدراسة:</td><td>21 رجب 1448هـ الموافق لـ 31 ديسمبر 2026م — ولاية الجلفة</td></tr>
+        </table>
+      </div>
+      <div class="sadaqah-banner">«وَمَنْ أَحْسَنُ قَوْلًا مِّمَّن دَعَا إِلَى اللَّهِ وَعَمِلَ صَالِحًا»</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: EXECUTIVE SUMMARY ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — مقترح لمديرية الشؤون الدينية والأوقاف لولاية الجلفة</span>
+    <span class="gold">الصفحة 2 من 7</span>
+  </div>
+
+  <h2>1. الملخص التنفيذي والإشكالية الميدانية</h2>
+
+  <div class="box-gold">
+    <strong>خلاصة المشروع في سطر واحد:</strong> تحويل أي شاشة تلفاز عادية في المسجد (عبر جهاز Android TV Box بسيط) إلى <strong>شاشة مواقيت صلاة جزائرية رسمية وذكية</strong> تعمل 100% بدون أنترنت، وتُدار عن بُعد من جوال الإمام بحساب Google، ومرفقة بتطبيق هاتف للمصلين يضم المصحف الشريف برواية ورش وركن «حمائم المسجد ورمضان» — <strong>بتكلفة برمجية تساوي صفراً (0 دج)</strong>.
+  </div>
+
+  <h3>1.1 تشخيص الواقع الحالي في المساجد</h3>
+  <p>تشهد مساجد ولاية الجلفة والوطن عموماً إقبالاً متزايداً على اقتناء الساعات الإلكترونية الحائطية، غير أن المعاينة الميدانية تُظهر عدة إشكالات متكررة:</p>
+  <ul>
+    <li><strong>التكلفة المالية المرتفعة:</strong> تتراوح أسعار الساعات الإلكترونية المستوردة بين 35,000 و90,000 دج للمسجد الواحد، مع صعوبة صيانتها عند الأعطال وغياب قطع الغيار.</li>
+    <li><strong>تفاوت دقة المواقيت والرزنامة:</strong> كثير من الساعات التجارية تعتمد حسابات فلكية غير مطابقة تماماً لطريقة وزارة الشؤون الدينية والأوقاف الجزائرية، مما يضطر الأئمة لتعديلات متكررة ومعقدة.</li>
+    <li><strong>صعوبة تحديث الإعلانات المسجدية:</strong> تعجز الساعات التقليدية عن عرض إعلانات الدروس، مواعيد حملات التنظيف، بيانات المديرية، ورد التراويح، أو مسابقات المدرسة القرآنية.</li>
+    <li><strong>ضعف الربط الرقمي مع فئة الشباب:</strong> في ظل انتشار الهواتف الذكية، يحتاج المسجد إلى جسر رقمي هادئ ومنضبط يربط المصلين والناشئة بمسجدهم وبالمصحف الشريف برواية ورش.</li>
+  </ul>
+
+  <h3>1.2 الأهداف الاستراتيجية للمشروع</h3>
+  <div class="grid2">
+    <div class="mini-card">
+      <strong>1) توحيد المواقيت والهوية البصرية</strong>
+      توفير شاشة جزائرية موحدة تحسب المواقيت بدقة على طريقة الوزارة (الفجر 18°، العشاء 17°، العصر المالكي) مع طابع معماري جزائري أصيل (الزليج والخط القندوسي).
+    </div>
+    <div class="mini-card">
+      <strong>2) تمكين الإمام من الإدارة السهلة</strong>
+      تمكين الإمام من تعديل الإعلانات والمواقيت وورد التراويح وسؤال المسجد من جواله مباشرة خلال ثوانٍ، مع حماية كاملة ضد العبث.
+    </div>
+    <div class="mini-card">
+      <strong>3) خدمة القرآن والمرجعية الوطنية</strong>
+      إدماج المصحف الشريف كاملاً برواية ورش عن نافع (604 صفحات) بدون أنترنت، والتعريف بالمرجعية الدينية الوطنية والقوانين المنظمة للمسجد.
+    </div>
+    <div class="mini-card">
+      <strong>4) ترشيد النفقات ودعم الرقمنة</strong>
+      تخفيف العبء المالي على لجان المساجد والمحسنين عبر بديل وطني مجاني يتطور تلقائياً عبر التحديثات دون الحاجة لتغيير العتاد.
+    </div>
+  </div>
+
+  <h3>1.3 سبب اختيار ولاية الجلفة كنقطة انطلاق نموذجية</h3>
+  <p>تُعد ولاية الجلفة من أكبر ولايات الوطن من حيث الامتداد الجغرافي وعدد المساجد والمدارس القرآنية والزوايا، كما تتميز بـ<strong>كثافة شبابية عالية وحركية قرآنية نشطة</strong>. ومن شأن اعتماد تجربة نموذجية في عدد من مساجد الولاية (حضرياً وريفياً) قبيل شهر رمضان المبارك 1448هـ أن يقدّم نموذجاً ميدانياً ناجحاً وموثّقاً يُرفع إلى وزارة الشؤون الدينية والأوقاف لتعميمه وطنياً.</p>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3: NATIONAL REFERENCE & LEGAL ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — التوافق مع المرجعية الدينية الوطنية</span>
+    <span class="gold">الصفحة 3 من 7</span>
+  </div>
+
+  <h2>2. التوافق مع المرجعية الدينية الوطنية والتشريع الجزائري</h2>
+
+  <p>حرص المشروع في جميع تفاصيله العلمية والتقنية والتصميمية على الالتزام التام بثوابت المرجعية الدينية الوطنية الجزائرية وتوجيهات وزارة الشؤون الدينية والأوقاف:</p>
+
+  <h3>2.1 الضبط الفلكي والشرعي للمواقيت</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">المعيار الشرعي / الفلكي</th>
+        <th>التطبيق الفعلي داخل «شاشة مسجدي»</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>طريقة الحساب المعتمدة</strong></td>
+        <td>طريقة وزارة الشؤون الدينية والأوقاف الجزائرية: زاوية الفجر <strong>18°</strong>، زاوية العشاء <strong>17°</strong>، ووقت العصر على <strong>المذهب المالكي</strong> (الجمهور — ظل المثل).</td>
+      </tr>
+      <tr>
+        <td><strong>المعايرة الدقيقة مع رزنامة الولاية</strong></td>
+        <td>إمكانية تعديل كل صلاة يدوياً بالدقائق (−30 إلى +30 دقيقة) لمطابقة الرزنامة الرسمية الصادرة عن مديرية الشؤون الدينية لولاية الجلفة بدقة تامة.</td>
+      </tr>
+      <tr>
+        <td><strong>التاريخ الهجري والرزنامة</strong></td>
+        <td>عرض التاريخ الهجري والميلادي بالصيغة الرسمية المعتمدة مع معامل تعديل (±2 يوم) لموافقة بيان لجنة الأهلة والمواقيت الشرعية، ورزنامة شهرية بالمناسبات الدينية.</td>
+      </tr>
+      <tr>
+        <td><strong>المصحف الشريف المدمج</strong></td>
+        <td>اعتماد <strong>رواية ورش عن نافع</strong> افتراضياً (المعمول بها في مساجد الجزائر) بنص عثماني موثوق 100% من مجمع الملك فهد (604 صفحات) مع خيار رواية حفص.</td>
+      </tr>
+      <tr>
+        <td><strong>مرجعية بيانات المسجد</strong></td>
+        <td>تضمين تنبيه رسمي بارز في الإعدادات: <em>«بيانات موقع المسجد (الاسم، العنوان، الإحداثيات، التصنيف) تؤخذ من مديرية الشؤون الدينية والأوقاف لولايتك، وهي المرجع الرسمي»</em>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 الوعي القانوني والتنظيمي المدمج في التطبيق</h3>
+  <p>يتضمن التطبيق قسماً مستقلاً لـ<strong>«وزارة الشؤون الدينية والأوقاف»</strong> يقرّب النصوص التنظيمية والخدمات الرسمية من الأئمة والمصلين ولجان المساجد:</p>
+  <ul>
+    <li><strong>ملخصات القوانين الأساسية:</strong> المرسوم التنفيذي <strong>13-377</strong> المتضمن القانون الأساسي للمسجد، قانون الأوقاف، قانون الجمعيات <strong>12-06</strong>، وآداب المسجد — مع تنبيه واضح بأن الجريدة الرسمية هي المرجع القانوني.</li>
+    <li><strong>حماية التبرعات والزكاة (الشفافية المالية):</strong> يضم التطبيق حاسبة زكاة المال (2.5% مع نصاب قابل للتحديث)، ويُظهر في كل خدمة مالية (الزكاة، الأوقاف، زكاة الفطر) تحذيراً صريحاً: <strong>«لا دفع خارج القنوات الرسمية مع ضرورة طلب الوصل الرسمي»</strong>.</li>
+    <li><strong>الروابط الرسمية المعتمدة:</strong> وصول مباشر لموقع الوزارة (marw.gov.dz)، تطبيق «أذان الجزائر» الرسمي، ومديريات الشؤون الدينية للولايات.</li>
+  </ul>
+
+  <h3>2.3 الأصالة الفنية والثقافية الجزائرية</h3>
+  <div class="box">
+    <ul>
+      <li><strong>الخط القندوسي المغاربي الأصيل:</strong> دمج خط مغاربي أصيل للعناوين والبسملة وأسماء الصلوات، مع بطاقة تعريفية ثقافية بالشيخ الخطاط <strong>أبو عبد الله محمد بن القاسم القندوسي</strong> (ابن القنادسة بولاية بشار، القرن التاسع عشر).</li>
+      <li><strong>الزخرفة المعمارية الجزائرية:</strong> خلفيات زليج بنجوم ثمانية ومعينات (أخضر زمردي، أزرق أندلسي، ونقشة رملية صحراوية) مع خلفيات اختيارية أبرزها <strong>جامع الجزائر الأعظم</strong> ومحراب الزليج الأخضر.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: FUNCTIONAL ARCHITECTURE ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — الوحدات الوظيفية للتطبيق</span>
+    <span class="gold">الصفحة 4 من 7</span>
+  </div>
+
+  <h2>3. الوحدات الوظيفية الشاملة لتطبيق «شاشة مسجدي» (v1.5.0)</h2>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">الوحدة الوظيفية</th>
+        <th>الخصائص التفصيلية والفائدة الميدانية</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. شاشة المواقيت الرئيسية (TV 16:9 + هاتف)</strong></td>
+        <td>
+          • عرض واضح من مسافات بعيدة (ساعة رقمية كبيرة، 6 بطاقات صلاة، تمييز الصلاة القادمة، وعدّ تنازلي للأذان والإقامة).<br/>
+          • تشغيل تلقائي بعد إقلاع الجهاز أو عودة الكهرباء (<code>BOOT_COMPLETED</code>)، إبقاء الشاشة مضاءة دائماً، ودعم كامل لريموت الـ TV Box.<br/>
+          • شريط سفلي متحرك للأذكار والأحاديث وإعلانات المسجد ولوحة الشرف وسؤال اليوم.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>2. منظومة الأذان والصمت أثناء الصلاة</strong></td>
+        <td>
+          • تسجيل أذان حقيقي مدمج يعمل بدون أنترنت، مع أذان فجر خاص («الصلاة خير من النوم») وإمكانية استبداله بصوت مؤذن المسجد.<br/>
+          • تنبيه صوتي قبل الأذان بـ 5 دقائق وتنبيه عند الإقامة، وعرض عبارات الأذان بخط كبير.<br/>
+          • تحوّل تلقائي عند الإقامة إلى شاشة سوداء هادئة تحمل عبارة <strong>«أغلق هاتفك — سوّوا صفوفكم»</strong> ثم تعود الشاشة الرئيسية تلقائياً بعد الصلاة.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>3. المصحف الشريف المدمج (أوفلاين 100%)</strong></td>
+        <td>
+          • مصحف كامل من <strong>604 صفحات</strong> برواية <strong>ورش عن نافع</strong> (افتراضياً) مع خيار <strong>حفص</strong>، وفهرس السور (114) والأجزاء والأحزاب.<br/>
+          • بحث نصي فوري في الآيات، تكبير الخط، وضع ليلي وورقي، علامة مرجعية، متابعة تلقائية لآخر صفحة، وعدّاد ختمة وورد يومي.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>4. قاعدة بيانات مساجد الجزائر (8,012 مسجداً)</strong></td>
+        <td>
+          • قاعدة بيانات محلية (SQLite) تضم <strong>8,012 مسجداً</strong> عبر الـ 58 ولاية مدمجة بدون أنترنت (بحث بالاسم، تصفية بالولاية والبلدية، وأقرب المساجد بـ GPS).<br/>
+          • بمجرد اختيار المسجد تُضبط الإحداثيات والمواقيت والقبلة ورمز QR تلقائياً مع إمكانية التعديل اليدوي.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>5. قسم «حمائم المسجد وركن رمضان»</strong></td>
+        <td>
+          • <strong>حمائم المسجد:</strong> دفتر مواظبة شخصي خاص بالمصلي (الصلوات الخمس + تحدي الفجر 7/21/40 يوماً + أوسمة تحفيزية).<br/>
+          • <strong>الربط الذكي بواتساب:</strong> رمز QR للانضمام لقناة المسجد، زر «اسأل إمامك»، ومشاركة بطاقة المواظبة مع الشيخ.<br/>
+          • <strong>مسابقات القرآن والأسئلة:</strong> 4 مسارات حفظ مربوطة بمصحف ورش + بنك أسئلة بمستويين (أطفال وكبار) + سؤال المسجد اليومي من الإمام.<br/>
+          • <strong>الوضع الرمضاني التلقائي:</strong> عدّ تنازلي للإفطار والإمساك، إمام وورد التراويح، قيمة زكاة الفطر الرسمية، ووقت التهجد.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>6. التحكم عن بُعد من جوال الإمام (Gmail)</strong></td>
+        <td>
+          • يدخل الإمام من جواله (أندرويد أو آيفون) بحسابه Google/Gmail فيعدّل الإعلانات والمواقيت ورمضان وواتساب من المسجد أو من بيته.<br/>
+          • تتحدث شاشة تلفاز المسجد تلقائياً خلال 15 ثانية، وتواصل العمل أوفلاين إذا انقطع الأنترنت.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>7. رمز QR للمصلين وملصق باب المسجد</strong></td>
+        <td>
+          • رمز QR على الشاشة يفتح صفحة المسجد لتحميل التطبيق وموقعه على الخريطة، إضافة إلى <strong>ملصق QR بملء الشاشة</strong> جاهز للطباعة والتعليق عند باب المسجد، ونظام <strong>تحديث تلقائي مباشر (OTA)</strong> داخل التطبيق.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 5: TECHNICAL & SECURITY ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — البنية التقنية والأمن السيبراني</span>
+    <span class="gold">الصفحة 5 من 7</span>
+  </div>
+
+  <h2>4. البنية التقنية، الأمن السيبراني، وحماية خصوصية المساجد</h2>
+
+  <h3>4.1 المواصفات التقنية والاعتمادية التشغيلية</h3>
+  <div class="grid3">
+    <div class="mini-card">
+      <strong>برمجة أصلية وخفيفة</strong>
+      Kotlin + Jetpack Compose، حجم ملف APK لا يتجاوز <strong>16.2 MB</strong> شاملاً المصحفين (ورش وحفص)، الأذان، وقاعدة المساجد.
+    </div>
+    <div class="mini-card">
+      <strong>توافق واسع مع العتاد</strong>
+      يعمل على Android 6.0 فما فوق، ولا يتطلب خدمات Google Play على الـ TV Box، مما يضمن عمله على كافة الأجهزة الاقتصادية.
+    </div>
+    <div class="mini-card">
+      <strong>استقلالية تامة (Offline-First)</strong>
+      يعمل 100% بدون أنترنت. وتُستخدم الشبكة فقط عند توفرها لمزامنة تحديثات الإمام أو استلام الإصدارات الجديدة للتطبيق.
+    </div>
+  </div>
+
+  <h3>4.2 مخطط عمل منظومة التحكم عن بُعد (من جوال الإمام إلى تلفاز المسجد)</h3>
+  <div class="arch-box">
+    <svg width="100%" height="122" viewBox="0 0 680 122" xmlns="http://www.w3.org/2000/svg">
+      <!-- Box 1: Imam Phone -->
+      <rect x="490" y="18" width="175" height="82" rx="10" fill="#06341e" stroke="#c9a227" stroke-width="2"/>
+      <text x="577" y="45" fill="#f7df87" font-size="13" font-weight="bold" text-anchor="middle">1. جوال الإمام</text>
+      <text x="577" y="66" fill="#ffffff" font-size="10.5" text-anchor="middle">دخول آمن بحساب Gmail</text>
+      <text x="577" y="84" fill="#b8cfb9" font-size="9.5" text-anchor="middle">تعديل الإعلانات والمواقيت ورمضان</text>
+
+      <!-- Arrow 1 -->
+      <line x1="485" y1="59" x2="438" y2="59" stroke="#0b462b" stroke-width="2.5"/>
+      <polygon points="438,53 426,59 438,65" fill="#0b462b"/>
+
+      <!-- Box 2: Secure Cloud -->
+      <rect x="255" y="18" width="168" height="82" rx="10" fill="#fdfaf0" stroke="#0b462b" stroke-width="2"/>
+      <text x="339" y="45" fill="#06341e" font-size="13" font-weight="bold" text-anchor="middle">2. السحابة المحمية</text>
+      <text x="339" y="66" fill="#13221a" font-size="10.5" text-anchor="middle">قواعد أمان Firestore مدقّقة</text>
+      <text x="339" y="84" fill="#8b6914" font-size="9.5" text-anchor="middle">الكتابة حصرية لحساب الإمام المالك</text>
+
+      <!-- Arrow 2 -->
+      <line x1="250" y1="59" x2="203" y2="59" stroke="#0b462b" stroke-width="2.5"/>
+      <polygon points="203,53 191,59 203,65" fill="#0b462b"/>
+
+      <!-- Box 3: Mosque TV Box -->
+      <rect x="15" y="18" width="173" height="82" rx="10" fill="#06341e" stroke="#c9a227" stroke-width="2"/>
+      <text x="101" y="45" fill="#f7df87" font-size="13" font-weight="bold" text-anchor="middle">3. شاشة تلفاز المسجد</text>
+      <text x="101" y="66" fill="#ffffff" font-size="10.5" text-anchor="middle">مزامنة تلقائية كل 15 ثانية</text>
+      <text x="101" y="84" fill="#b8cfb9" font-size="9.5" text-anchor="middle">تعمل أوفلاين عند انقطاع الأنترنت</text>
+    </svg>
+  </div>
+
+  <h3>4.3 منظومة الحماية والأمن السيبراني</h3>
+  <ul>
+    <li><strong>حماية محلية برمز سري مشفّر (SHA-256 PIN):</strong> لا يمكن فتح إعدادات شاشة المسجد إلا برمز PIN سري يختاره الإمام (مع إجبار تغيير الرمز الافتراضي عند أول دخول)، لمنع أي عبث من غير المخولين.</li>
+    <li><strong>رموز QR إدارية مؤقتة للاستعمال الواحد:</strong> تتوفر نافذة «دخول الإمام» برمز QR صالح لـ 2 أو 5 أو 10 دقائق فقط، يُلغى فوراً بعد الاستعمال أو انتهاء المدة، مع سجل يوثّق آخر عمليات الدخول (التاريخ والوقت والطريقة).</li>
+    <li><strong>ملكية حصرية على السحابة:</strong> بمجرد ربط شاشة المسجد (برمز فريد مثل <code>MSJ-XXXXXX</code>) بحساب Gmail الخاص بالإمام، تمنع قواعد الأمان السحابية أي حساب آخر من تعديل بيانات المسجد.</li>
+    <li><strong>حماية خصوصية المصلين:</strong> لا يجمع التطبيق أي بيانات شخصية أو تتبّع للمصلين؛ فسجل المواظبة في «حمائم المسجد» محفوظ محلياً داخل هاتف المصلي فقط، وقنوات واتساب تُخفي أرقام المشتركين تماماً.</li>
+    <li><strong>استدامة وتحديث آلي (OTA):</strong> يحتوي التطبيق على نظام فحص وتحديث ذاتي يحذف الملفات المؤقتة تلقائياً بعد التثبيت للحفاظ على مساحة الذاكرة.</li>
+  </ul>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: ECONOMIC & DJELFA ROLLOUT ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — الجدوى الاقتصادية وخطة التعميم بولاية الجلفة</span>
+    <span class="gold">الصفحة 6 من 7</span>
+  </div>
+
+  <h2>5. الدراسة الاقتصادية وخطة التعميم النموذجي بولاية الجلفة</h2>
+
+  <h3>5.1 مقارنة اقتصادية بين الساعات التقليدية ومنظومة «شاشة مسجدي»</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:26%;">وجه المقارنة</th>
+        <th style="width:37%;">الساعات الإلكترونية التقليدية المستوردة</th>
+        <th style="width:37%;">منظومة «شاشة مسجدي» الجزائرية</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>تكلفة البرمجية والتحديثات</strong></td>
+        <td>مغلقة وغير قابلة للتحديث</td>
+        <td><strong>0 دج (مجانية 100% مدى الحياة)</strong> + تحديثات تلقائية</td>
+      </tr>
+      <tr>
+        <td><strong>تكلفة التجهيز لكل مسجد</strong></td>
+        <td>35,000 إلى 90,000 دج (ساعة واحدة)</td>
+        <td>جهاز TV Box اقتصادي (5,000 – 7,000 دج) + شاشة تلفاز عادية متوفرة</td>
+      </tr>
+      <tr>
+        <td><strong>التحكم عن بُعد للإمام</strong></td>
+        <td>غير متوفر (يتطلب الوقوف أمام الساعة)</td>
+        <td><strong>تحكم كامل من جوال الإمام</strong> (حتى من خارج المسجد)</td>
+      </tr>
+      <tr>
+        <td><strong>الإعلانات والمصحف ورمضان</strong></td>
+        <td>غير متوفرة (مواقيت جامدة فقط)</td>
+        <td>إعلانات متحركة، مصحف ورش، ركن رمضان، ومسابقات المصلين</td>
+      </tr>
+      <tr>
+        <td><strong>الأثر المالي لـ 100 مسجد</strong></td>
+        <td>قرابة 5 إلى 7 ملايين دج (500–700 مليون سنتيم)</td>
+        <td>توفير يفوق <strong>60% إلى 80%</strong> من تكلفة التجهيز والصيانة</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 خطة التعميم المرحلية المقترحة على مستوى ولاية الجلفة</h3>
+  <div class="box">
+    <strong>المرحلة الأولى — التجربة النموذجية (30 يوماً — قبيل وخلال رمضان 1448هـ):</strong>
+    <ul>
+      <li>اختيار <strong>10 مساجد نموذجية</strong> موزعة على دوائر ولاية الجلفة (الجلفة، عين وسارة، مسعد، حاسي بحبح، دار الشيوخ، الشارف، الإدريسية...) بإشراف المديرية.</li>
+      <li>تثبيت التطبيق على شاشات هذه المساجد (في أقل من 5 دقائق عبر كود Downloader: <strong>6549653</strong>) وتدريب الأئمة على لوحة التحكم من الجوال.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <strong>المرحلة الثانية — التقييم والمصادقة الولائية (الشهر الثاني والثالث):</strong>
+    <ul>
+      <li>جمع ملاحظات السادة الأئمة والمفتشين واللجان الدينية حول دقة المواقيت ووضوح الخط وسهولة الاستخدام.</li>
+      <li>إدماج القائمة الرسمية المعتمدة لمساجد ولاية الجلفة (الأسماء الرسمية، التصنيف، والإحداثيات الدقيقة) ورزنامة المواقيت المعتمدة من المديرية.</li>
+    </ul>
+  </div>
+  <div class="box-gold">
+    <strong>المرحلة الثالثة — الرفع للوزارة الوصية والتعميم الوطني (رؤية الإصدار v2.0):</strong>
+    <ul>
+      <li>إعداد تقرير تقييمي مشترك يُرفع إلى <strong>السيد وزير الشؤون الدينية والأوقاف</strong> لتبني المنظومة كمشروع وطني مجاني على مستوى الـ 58 ولاية.</li>
+      <li>إضافة <strong>لوحة توجيه مركزية للمديرية / الوزارة</strong> تتيح بث البيانات الرسمية (مراقبة الأهلة، قيمة زكاة الفطر، مواقيت صلاة العيد، وحملات التضامن) مباشرة على شاشات المساجد المرتبطة.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 7: REQUESTS, LIVE DEMO QR & SIGNATURE ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>دراسة مشروع تطبيق «شاشة مسجدي» — التوصيات وبطاقة المعاينة الفورية</span>
+    <span class="gold">الصفحة 7 من 7</span>
+  </div>
+
+  <h2>6. المقترحات المقدّمة لمديرية الشؤون الدينية لولاية الجلفة</h2>
+
+  <p>انطلاقاً من كون هذا المشروع مبادرة تطوعية مجانية بالكامل لا تترتب عليها أي أعباء مالية على خزينة المديرية أو الوزارة، نلتمس من السيد مدير الشؤون الدينية والأوقاف لولاية الجلفة التفضل بدراسة المقترحات التالية:</p>
+  <ol>
+    <li><strong>تشكيل خلية معاينة مصغّرة</strong> (إمامان + إطار تقني من المديرية) لتجربة التطبيق ميدانياً وتقييم مطابقته للمرجعية الدينية والضوابط التنظيمية.</li>
+    <li><strong>تزويد المشروع بالبيانات الرسمية لولاية الجلفة</strong> (رزنامة المواقيت المعتمدة وقائمة المساجد الرسمية للولاية) لضمان دقة 100% ومطابقتها للمرجع الإداري.</li>
+    <li><strong>الترخيص بتجربة نموذجية</strong> في 5 إلى 10 مساجد بالولاية خلال شهر رمضان المبارك 1448هـ ورفع نتائجها إلى المصالح المركزية بالوزارة.</li>
+    <li><strong>الاستعداد التام للمطور</strong> لتقديم التكوين المجاني للأئمة ومرافقة المساجد تقنياً، وإجراء أي تعديلات تطلبها اللجنة الشرعية أو التقنية بالمديرية والوزارة.</li>
+  </ol>
+
+  <h3>6.1 بطاقة المعاينة والتجربة الفورية (يمكن للجنة تجربته الآن مباشرة)</h3>
+  <p>التطبيق جاهز ومرفوع حالياً بصيغته الكاملة (<strong>الإصدار v1.5.0</strong>). يمكن للسيد المدير وأعضاء اللجنة مسح الرموز أدناه بهواتفهم للمعاينة الفورية:</p>
+
+  <div class="grid3">
+    <div class="qr-card">
+      <img src="data:image/png;base64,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" alt="QR تحميل التطبيق" />
+      <strong>1. تحميل التطبيق (APK)</strong>
+      <div>امسح لتحميل النسخة v1.5.0<br/>ولـ TV Box (Downloader):<br/><span style="color:#06341e;font-weight:800;font-size:11pt;">6549653</span></div>
+    </div>
+    <div class="qr-card">
+      <img src="data:image/png;base64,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" alt="QR لوحة تحكم الإمام" />
+      <strong>2. لوحة تحكم الإمام عن بُعد</strong>
+      <div>امسح لتجربة التحكم بشاشة المسجد من الجوال بحساب Google / Gmail</div>
+    </div>
+    <div class="qr-card">
+      <img src="data:image/png;base64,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" alt="QR صفحة المشروع" />
+      <strong>3. صفحة التعريف والمصلين</strong>
+      <div>امسح لمعاينة صفحة المسجد التي تظهر للمصلين عند باب المسجد</div>
+    </div>
+  </div>
+
+  <div class="box-gold" style="margin-top:8px;">
+    <strong>روابط المعاينة المباشرة:</strong><br/>
+    • صفحة المشروع: <span style="direction:ltr;display:inline-block;">https://bachirofsat.github.io/shashat-masjidi/</span><br/>
+    • لوحة تحكم الإمام: <span style="direction:ltr;display:inline-block;">https://bachirofsat.github.io/shashat-masjidi/imam.html</span><br/>
+    • التحميل المباشر (APK): <span style="direction:ltr;display:inline-block;">https://bachirofsat.github.io/shashat-masjidi/shashat-masjidi.apk</span>
+  </div>
+
+  <div class="sig-box">
+    <div>
+      <strong>حُرّر بولاية الجلفة في:</strong> 31 ديسمبر 2026م<br/>
+      <strong>الموافق لـ:</strong> 21 رجب 1448هـ
+    </div>
+    <div style="text-align:center;">
+      <strong>صاحب المشروع والمطوّر</strong><br/>
+      <span style="font-family:'Qandusi',serif;font-size:18pt;color:#06341e;">حميدي البشير</span><br/>
+      <span>الهاتف: 0696380965</span><br/>
+      <span style="font-size:9pt;color:#8b6914;">(مشروع مجاني في سبيل الله — صدقة جارية على والدي رحمه الله)</span>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>مشروع «شاشة مسجدي» — إعداد وتطوير: حميدي البشير (0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+</body>
+</html>
