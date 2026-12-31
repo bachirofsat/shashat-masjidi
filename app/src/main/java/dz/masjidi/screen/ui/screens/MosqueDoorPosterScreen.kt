@@ -127,29 +127,29 @@ fun MosqueDoorPosterScreen(
 
                 // Short 4-step guide
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color(0x66000000))
-                        .padding(14.dp)
+                        .padding(horizontal = 18.dp, vertical = 12.dp)
                 ) {
-                    Text("1. حمّل التطبيق مباشرة في هاتفك", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("2. اسمح بالتثبيت إن طلب الهاتف ذلك", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("3. افتحه وفعّل تذكير الأذان، وسيكون مضبوطاً على هذا المسجد", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("1. حمّل التطبيق مباشرة في هاتفك", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("2. اسمح بالتثبيت إن طلب الهاتف ذلك", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("3. افتحه وفعّل تذكير الأذان، وسيكون مضبوطاً على هذا المسجد", color = Color.White, fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
                         text = "تطبيق شاشة مسجدي • النسخة ${MosqueSettings.APP_VERSION_LABEL} • الحجم ${MosqueSettings.APP_SIZE_LABEL} • بدون أنترنت",
                         color = palette.goldBright,
                         fontFamily = fonts.body,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        fontSize = 12.sp
                     )
                     Text(
                         text = "📺 للتثبيت على TV Box عبر تطبيق Downloader — الكود: ${MosqueSettings.DOWNLOADER_CODE}",
                         color = Color(0xFF7BED9F),
                         fontFamily = fonts.numeric,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp
+                        fontSize = 13.sp
                     )
                 }
 

@@ -99,7 +99,7 @@ data class MosqueSettings(
 
     // Worshippers App Download & Landing Page URLs
     val appDownloadUrl: String = DEFAULT_APK_DOWNLOAD_URL,
-    val landingPageBaseUrl: String = ""
+    val landingPageBaseUrl: String = DEFAULT_LANDING_PAGE_URL
 ) {
     fun prayerOffsets(): PrayerOffsets = PrayerOffsets(
         fajr = fajrOffset,
@@ -180,10 +180,12 @@ data class MosqueSettings(
 
     companion object {
         const val DEFAULT_APK_DOWNLOAD_URL =
-            "https://drive.google.com/uc?export=download&id=1gfQ9JsxHEYtmzmF4Jlr2h0vbtDR7eU84"
-        const val DOWNLOADER_CODE = "1561570"
+            "https://bachirofsat.github.io/shashat-masjidi/shashat-masjidi.apk"
+        const val DEFAULT_LANDING_PAGE_URL =
+            "https://bachirofsat.github.io/shashat-masjidi/"
+        const val DOWNLOADER_CODE = "6549653"
         const val APP_VERSION_LABEL = "v1.2"
-        const val APP_SIZE_LABEL = "14.9 MB"
+        const val APP_SIZE_LABEL = "16.2 MB"
 
         fun fromJson(jsonStr: String): MosqueSettings {
             val d = MosqueSettings()
@@ -242,8 +244,10 @@ data class MosqueSettings(
                 autoStartOnBoot = obj.optBoolean("autoStartOnBoot", d.autoStartOnBoot),
                 qrLoginEnabled = obj.optBoolean("qrLoginEnabled", d.qrLoginEnabled),
                 qrExpiryMinutes = obj.optInt("qrExpiryMinutes", d.qrExpiryMinutes).let { if (it in listOf(2, 5, 10)) it else 5 },
-                appDownloadUrl = obj.optString("appDownloadUrl", d.appDownloadUrl).ifBlank { DEFAULT_APK_DOWNLOAD_URL },
-                landingPageBaseUrl = obj.optString("landingPageBaseUrl", d.landingPageBaseUrl)
+                appDownloadUrl = obj.optString("appDownloadUrl", d.appDownloadUrl).let { raw ->
+                    if (raw.isBlank() || raw.contains("1gfQ9JsxHEYtmzmF4Jlr2h0vbtDR7eU84")) DEFAULT_APK_DOWNLOAD_URL else raw
+                },
+                landingPageBaseUrl = obj.optString("landingPageBaseUrl", d.landingPageBaseUrl).ifBlank { DEFAULT_LANDING_PAGE_URL }
             )
         }
     }
