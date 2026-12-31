@@ -27,6 +27,7 @@ import dz.masjidi.screen.ui.theme.LocalMasjidiPalette
 private enum class SettingsTab(val label: String) {
     LOCATION("المسجد والموقع"),
     PRAYERS("المواقيت والإقامة"),
+    RAMADAN("رمضان وحمائم"),
     ADHAN("الأذان والمعاينة"),
     DESIGN("التصميم والخطوط"),
     SECURITY("الحماية والنسخ")
@@ -1032,6 +1033,101 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 16.sp,
                                 textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                SettingsTab.RAMADAN -> {
+                    item { SectionHeader("حمائم المسجد والربط الذكي عبر واتساب (مجاني 100%)") }
+                    item {
+                        SettingsTextField(
+                            label = "رابط قناة أو مجموعة المسجد على واتساب (يُولّد لها رمز QR تلقائياً)",
+                            value = settings.whatsappChannelUrl,
+                            onValueChange = { onUpdate(settings.copy(whatsappChannelUrl = it.trim())) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        SettingsTextField(
+                            label = "رقم واتساب الإمام أو لجنة المسجد (مثال: 0696380965)",
+                            value = settings.imamWhatsappPhone,
+                            onValueChange = { onUpdate(settings.copy(imamWhatsappPhone = it.trim())) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        SettingsTextField(
+                            label = "🌟 لوحة شرف «فرسان القرآن وحمائم المسجد» (افصل الأسماء بفاصلة)",
+                            value = settings.honorRollNames,
+                            onValueChange = { onUpdate(settings.copy(honorRollNames = it)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    item { SectionHeader("مسابقة المسجد اليومية (سؤال الإمام)") }
+                    item {
+                        SettingsTextField(
+                            label = "سؤال المسجد اليومي (يظهر في الشريط السفلي وفي قسم المسابقة مع QR واتساب)",
+                            value = settings.mosqueQuizQuestion,
+                            onValueChange = { onUpdate(settings.copy(mosqueQuizQuestion = it)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        SettingsTextField(
+                            label = "ملاحظة أو جائزة المسابقة",
+                            value = settings.mosqueQuizHint,
+                            onValueChange = { onUpdate(settings.copy(mosqueQuizHint = it)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    item { SectionHeader("الوضع الرمضاني التلقائي والتراويح وزكاة الفطر") }
+                    item {
+                        ToggleCard(
+                            label = "معاينة شريط الوضع الرمضاني الآن (يعمل تلقائياً طيلة شهر رمضان)",
+                            checked = settings.ramadanModePreview,
+                            onToggle = { onUpdate(settings.copy(ramadanModePreview = !settings.ramadanModePreview)) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SettingsTextField(
+                                label = "اسم إمام التراويح الليلة",
+                                value = settings.taraweehImamName,
+                                onValueChange = { onUpdate(settings.copy(taraweehImamName = it)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            SettingsTextField(
+                                label = "ورد التراويح (مثال: الحزب 1 و 2 — البقرة)",
+                                value = settings.taraweehWirdLabel,
+                                onValueChange = { onUpdate(settings.copy(taraweehWirdLabel = it)) },
+                                modifier = Modifier.weight(1.3f)
+                            )
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            MinuteStepper(
+                                label = "صفحة بداية الورد في مصحف ورش",
+                                value = settings.taraweehStartPage,
+                                range = 1..604,
+                                onChange = { onUpdate(settings.copy(taraweehStartPage = it)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            SettingsTextField(
+                                label = "قيمة زكاة الفطر (بيان الوزارة)",
+                                value = settings.zakatFitrAmountDzd,
+                                onValueChange = { onUpdate(settings.copy(zakatFitrAmountDzd = it)) },
+                                modifier = Modifier.weight(1f)
+                            )
+                            SettingsTextField(
+                                label = "وقت التهجد (العشر الأواخر)",
+                                value = settings.tahajjudTimeText,
+                                onValueChange = { onUpdate(settings.copy(tahajjudTimeText = it)) },
+                                modifier = Modifier.weight(0.8f)
                             )
                         }
                     }

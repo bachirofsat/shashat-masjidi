@@ -47,6 +47,7 @@ private enum class MushafMode(val label: String) {
 fun QuranMushafScreen(
     quranDb: QuranDatabaseHelper,
     useArabicIndic: Boolean,
+    initialPageOverride: Int? = null,
     onBack: () -> Unit
 ) {
     val palette = LocalMasjidiPalette.current
@@ -55,7 +56,15 @@ fun QuranMushafScreen(
     val warshFont = remember { FontFamily(Font(R.font.kfgqpc_warsh)) }
     val hafsFont = remember { FontFamily(Font(R.font.kfgqpc_hafs)) }
 
-    var readerPrefs by remember { mutableStateOf(quranDb.loadPrefs()) }
+    var readerPrefs by remember {
+        mutableStateOf(
+            quranDb.loadPrefs().let { prefs ->
+                if (initialPageOverride != null && initialPageOverride in 1..604) {
+                    prefs.copy(lastPage = initialPageOverride).also { quranDb.savePrefs(it) }
+                } else prefs
+            }
+        )
+    }
     var activeMode by remember { mutableStateOf(MushafMode.READER) }
     var isImporting by remember { mutableStateOf(!quranDb.isImported(readerPrefs.riwaya)) }
 

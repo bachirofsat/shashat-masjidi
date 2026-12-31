@@ -53,6 +53,7 @@ fun MainPrayerScreen(
     countdownState: PrayerCountdownState,
     onOpenQibla: () -> Unit,
     onOpenQuran: () -> Unit,
+    onOpenHamayim: () -> Unit,
     onOpenMinistry: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -61,6 +62,20 @@ fun MainPrayerScreen(
     val palette = LocalMasjidiPalette.current
     val fonts = LocalMasjidiFonts.current
     val arabicDigits = settings.useArabicIndicDigits
+
+    val hijriToday = remember(
+        nowCal.get(Calendar.DAY_OF_YEAR),
+        nowCal.get(Calendar.YEAR),
+        settings.hijriDayOffset
+    ) {
+        HijriCalendarHelper.gregorianToHijri(
+            nowCal.get(Calendar.YEAR),
+            nowCal.get(Calendar.MONTH) + 1,
+            nowCal.get(Calendar.DAY_OF_MONTH),
+            settings.hijriDayOffset
+        )
+    }
+    val isRamadanActive = hijriToday.month == 9 || settings.ramadanModePreview
 
     val bannerDate = remember(
         nowCal.get(Calendar.DAY_OF_YEAR),
@@ -95,9 +110,20 @@ fun MainPrayerScreen(
     }
 
     // Build ticker string
-    val tickerText = remember(settings.announcements, settings.showAdhkar, settings.showHadith) {
+    val tickerText = remember(
+        settings.announcements,
+        settings.showAdhkar,
+        settings.showHadith,
+        settings.mosqueQuizQuestion,
+        settings.honorRollNames
+    ) {
         val parts = mutableListOf<String>()
         if (settings.announcements.isNotBlank()) parts.add("📢 ${settings.announcements.trim()}")
+        if (settings.mosqueQuizQuestion.isNotBlank()) parts.add("🏆 سؤال المسجد اليومي: ${settings.mosqueQuizQuestion.trim()}")
+        if (settings.honorRollNames.isNotBlank()) {
+            val cleanHonor = settings.honorRollNames.replace("\n", " • ").trim()
+            parts.add("🌟 لوحة شرف فرسان القرآن وحمائم المسجد: $cleanHonor")
+        }
         if (settings.showAdhkar) parts.addAll(IslamicContent.adhkarList.map { "📿 $it" })
         if (settings.showHadith) parts.addAll(IslamicContent.hadithList.map { "📖 $it" })
         if (parts.isEmpty()) "مرحباً بكم في ${settings.mosqueName}"
@@ -137,7 +163,7 @@ fun MainPrayerScreen(
                     color = palette.ivory,
                     fontFamily = fonts.body,
                     fontWeight = FontWeight.Bold,
-                    fontSize = if (isCompact) 11.sp else 17.sp,
+                    fontSize = if (isCompact) 11.sp else 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -147,9 +173,15 @@ fun MainPrayerScreen(
 
                 // Quick Navigation Bar (TV Remote D-Pad + Touch)
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    TopNavButton(
+                        label = if (isCompact) "حمائم" else "حمائم ورمضان",
+                        iconType = ZelligeIconType.CRESCENT,
+                        compact = isCompact,
+                        onClick = onOpenHamayim
+                    )
                     TopNavButton(
                         label = "المصحف",
                         iconType = ZelligeIconType.MUSHAF,
@@ -179,6 +211,60 @@ fun MainPrayerScreen(
                         iconType = ZelligeIconType.SETTINGS,
                         compact = isCompact,
                         onClick = onOpenSettings
+                    )
+                }
+            }
+
+            // Automatic Ramadan Mode Strip (Active during Ramadan month 9 or when previewed in Settings)
+            if (isRamadanActive) {
+                val nowSec = hour * 3600 + minute * 60 + second
+                val fajrSec = todayPrayers.fajrMinutes * 60
+                val maghribSec = todayPrayers.maghribMinutes * 60
+                val isFastingDay = nowSec in fajrSec until maghribSec
+                val remSec = if (isFastingDay) maghribSec - nowSec
+                else if (nowSec < fajrSec) fajrSec - nowSec
+                else (24 * 3600 - nowSec) + fajrSec
+                val remStr = HijriCalendarHelper.formatDigits(
+                    String.format("%02d:%02d:%02d", remSec / 3600, (remSec % 3600) / 60, remSec % 60),
+                    arabicDigits
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xCC5A3C06))
+                        .border(1.dp, palette.goldBright, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (isFastingDay) "🌙 المتبقي للإفطار: $remStr" else "🌙 المتبقي للإمساك: $remStr",
+                        color = palette.goldBright,
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = if (isCompact) 11.sp else 14.sp,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "📖 ورد التراويح: ${settings.taraweehWirdLabel.ifBlank { "الحزب 1 و 2" }}" +
+                            if (settings.taraweehImamName.isNotBlank()) " (${settings.taraweehImamName})" else "",
+                        color = palette.ivory,
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (isCompact) 10.sp else 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp).weight(1f, fill = false)
+                    )
+                    Text(
+                        text = "🤲 زكاة الفطر: ${settings.zakatFitrAmountDzd.ifBlank { "150 دج" }}",
+                        color = Color(0xFF9DF5B6),
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (isCompact) 10.sp else 13.sp,
+                        maxLines = 1
                     )
                 }
             }

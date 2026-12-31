@@ -100,7 +100,20 @@ data class MosqueSettings(
     // Worshippers App Download & Landing Page URLs
     val appDownloadUrl: String = DEFAULT_APK_DOWNLOAD_URL,
     val landingPageBaseUrl: String = DEFAULT_LANDING_PAGE_URL,
-    val autoCheckUpdates: Boolean = true
+    val autoCheckUpdates: Boolean = true,
+
+    // Hamayim Al-Masjid, WhatsApp & Ramadan Edition (v1.4)
+    val whatsappChannelUrl: String = "",
+    val imamWhatsappPhone: String = "",
+    val honorRollNames: String = "",
+    val mosqueQuizQuestion: String = "",
+    val mosqueQuizHint: String = "التكريم ليلة القدر المباركة بإذن الله",
+    val ramadanModePreview: Boolean = false,
+    val taraweehImamName: String = "",
+    val taraweehWirdLabel: String = "الحزب 1 و 2 — سورة البقرة",
+    val taraweehStartPage: Int = 2,
+    val zakatFitrAmountDzd: String = "150 دج",
+    val tahajjudTimeText: String = "02:30"
 ) {
     fun prayerOffsets(): PrayerOffsets = PrayerOffsets(
         fajr = fajrOffset,
@@ -177,6 +190,17 @@ data class MosqueSettings(
         obj.put("appDownloadUrl", appDownloadUrl)
         obj.put("landingPageBaseUrl", landingPageBaseUrl)
         obj.put("autoCheckUpdates", autoCheckUpdates)
+        obj.put("whatsappChannelUrl", whatsappChannelUrl)
+        obj.put("imamWhatsappPhone", imamWhatsappPhone)
+        obj.put("honorRollNames", honorRollNames)
+        obj.put("mosqueQuizQuestion", mosqueQuizQuestion)
+        obj.put("mosqueQuizHint", mosqueQuizHint)
+        obj.put("ramadanModePreview", ramadanModePreview)
+        obj.put("taraweehImamName", taraweehImamName)
+        obj.put("taraweehWirdLabel", taraweehWirdLabel)
+        obj.put("taraweehStartPage", taraweehStartPage)
+        obj.put("zakatFitrAmountDzd", zakatFitrAmountDzd)
+        obj.put("tahajjudTimeText", tahajjudTimeText)
         return obj.toString(2)
     }
 
@@ -186,8 +210,8 @@ data class MosqueSettings(
         const val DEFAULT_LANDING_PAGE_URL =
             "https://bachirofsat.github.io/shashat-masjidi/"
         const val DOWNLOADER_CODE = "6549653"
-        const val APP_VERSION_LABEL = "v1.3"
-        const val APP_SIZE_LABEL = "16.2 MB"
+        const val APP_VERSION_LABEL = "v1.4"
+        const val APP_SIZE_LABEL = "16.3 MB"
 
         fun fromJson(jsonStr: String): MosqueSettings {
             val d = MosqueSettings()
@@ -250,7 +274,18 @@ data class MosqueSettings(
                     if (raw.isBlank() || raw.contains("1gfQ9JsxHEYtmzmF4Jlr2h0vbtDR7eU84")) DEFAULT_APK_DOWNLOAD_URL else raw
                 },
                 landingPageBaseUrl = obj.optString("landingPageBaseUrl", d.landingPageBaseUrl).ifBlank { DEFAULT_LANDING_PAGE_URL },
-                autoCheckUpdates = obj.optBoolean("autoCheckUpdates", d.autoCheckUpdates)
+                autoCheckUpdates = obj.optBoolean("autoCheckUpdates", d.autoCheckUpdates),
+                whatsappChannelUrl = obj.optString("whatsappChannelUrl", d.whatsappChannelUrl),
+                imamWhatsappPhone = obj.optString("imamWhatsappPhone", d.imamWhatsappPhone),
+                honorRollNames = obj.optString("honorRollNames", d.honorRollNames),
+                mosqueQuizQuestion = obj.optString("mosqueQuizQuestion", d.mosqueQuizQuestion),
+                mosqueQuizHint = obj.optString("mosqueQuizHint", d.mosqueQuizHint),
+                ramadanModePreview = obj.optBoolean("ramadanModePreview", d.ramadanModePreview),
+                taraweehImamName = obj.optString("taraweehImamName", d.taraweehImamName),
+                taraweehWirdLabel = obj.optString("taraweehWirdLabel", d.taraweehWirdLabel),
+                taraweehStartPage = obj.optInt("taraweehStartPage", d.taraweehStartPage).coerceIn(1, 604),
+                zakatFitrAmountDzd = obj.optString("zakatFitrAmountDzd", d.zakatFitrAmountDzd),
+                tahajjudTimeText = obj.optString("tahajjudTimeText", d.tahajjudTimeText)
             )
         }
     }

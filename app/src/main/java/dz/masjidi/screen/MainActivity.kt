@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 import java.util.Calendar
 
 private enum class AppScreen {
-    MAIN, QURAN, QIBLA, MINISTRY, CALENDAR, IMAM_QR_MODAL, PIN_GATE, FORCE_CHANGE_PIN, SETTINGS, MOSQUE_PICKER, DOOR_POSTER, LANDING_PREVIEW
+    MAIN, QURAN, HAMAYIM, QIBLA, MINISTRY, CALENDAR, IMAM_QR_MODAL, PIN_GATE, FORCE_CHANGE_PIN, SETTINGS, MOSQUE_PICKER, DOOR_POSTER, LANDING_PREVIEW
 }
 
 class MainActivity : ComponentActivity() {
@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var imamAuth: ImamAuthManager
     private lateinit var mosqueDb: MosqueDatabaseHelper
     private lateinit var quranDb: QuranDatabaseHelper
+    private lateinit var hamayimRepo: HamayimRepository
     private lateinit var updateManager: AppUpdateManager
 
     // Observed by Compose whenever a deep link arrives via onCreate or onNewIntent
@@ -60,6 +61,7 @@ class MainActivity : ComponentActivity() {
         imamAuth = ImamAuthManager(this)
         mosqueDb = MosqueDatabaseHelper(this)
         quranDb = QuranDatabaseHelper(this)
+        hamayimRepo = HamayimRepository(this)
         updateManager = AppUpdateManager(this)
 
         extractDeepLink(intent)
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
                     imamAuth = imamAuth,
                     mosqueDb = mosqueDb,
                     quranDb = quranDb,
+                    hamayimRepo = hamayimRepo,
                     updateManager = updateManager,
                     incomingDeepLink = incomingDeepLink.value,
                     onConsumeDeepLink = { incomingDeepLink.value = null }
@@ -119,12 +122,14 @@ private fun ShashatMasjidiApp(
     imamAuth: ImamAuthManager,
     mosqueDb: MosqueDatabaseHelper,
     quranDb: QuranDatabaseHelper,
+    hamayimRepo: HamayimRepository,
     updateManager: AppUpdateManager,
     incomingDeepLink: Uri?,
     onConsumeDeepLink: () -> Unit
 ) {
     var settings by remember { mutableStateOf(settingsRepo.load()) }
     var currentScreen by remember { mutableStateOf(AppScreen.MAIN) }
+    var quranTargetPage by remember { mutableStateOf<Int?>(null) }
     var statusMessage by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
 
@@ -135,9 +140,10 @@ private fun ShashatMasjidiApp(
     var updateStatusText by remember { mutableStateOf("") }
     var needsInstallPerm by remember { mutableStateOf(false) }
 
-    // One-time background GeoJSON -> SQLite import on first run only (never loads full DB into RAM)
+    // One-time background GeoJSON -> SQLite import & cleanup of leftover update APKs
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
+            updateManager.cleanupOldUpdateFiles()
             if (!mosqueDb.isPopulated()) {
                 mosqueDb.ensureImported()
             }
@@ -412,7 +418,11 @@ private fun ShashatMasjidiApp(
                     todayPrayers = todayPrayers,
                     countdownState = countdownState,
                     onOpenQibla = { currentScreen = AppScreen.QIBLA },
-                    onOpenQuran = { currentScreen = AppScreen.QURAN },
+                    onOpenQuran = {
+                        quranTargetPage = null
+                        currentScreen = AppScreen.QURAN
+                    },
+                    onOpenHamayim = { currentScreen = AppScreen.HAMAYIM },
                     onOpenMinistry = { currentScreen = AppScreen.MINISTRY },
                     onOpenCalendar = { currentScreen = AppScreen.CALENDAR },
                     onOpenSettings = {
@@ -436,6 +446,23 @@ private fun ShashatMasjidiApp(
                 AppScreen.QURAN -> QuranMushafScreen(
                     quranDb = quranDb,
                     useArabicIndic = settings.useArabicIndicDigits,
+                    initialPageOverride = quranTargetPage,
+                    onBack = {
+                        quranTargetPage = null
+                        currentScreen = AppScreen.MAIN
+                    }
+                )
+
+                AppScreen.HAMAYIM -> HamayimScreen(
+                    settings = settings,
+                    nowCal = nowCal,
+                    todayPrayers = todayPrayers,
+                    hamayimRepo = hamayimRepo,
+                    onOpenMushafPage = { page ->
+                        quranTargetPage = page
+                        currentScreen = AppScreen.QURAN
+                    },
+                    onOpenExternalUrl = { url -> openExternalUrl(url) },
                     onBack = { currentScreen = AppScreen.MAIN }
                 )
 

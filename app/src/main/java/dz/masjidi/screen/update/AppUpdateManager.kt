@@ -61,6 +61,24 @@ class AppUpdateManager(private val context: Context) {
         }
     }
 
+    /**
+     * Deletes any leftover downloaded APK files from cacheDir/updates after an update is installed.
+     */
+    fun cleanupOldUpdateFiles() {
+        try {
+            val updatesDir = File(context.cacheDir, "updates")
+            if (updatesDir.exists() && updatesDir.isDirectory) {
+                updatesDir.listFiles()?.forEach { file ->
+                    if (file.isFile && file.name.endsWith(".apk")) {
+                        file.delete()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Safe to ignore
+        }
+    }
+
     fun checkForUpdate(manifestUrl: String = DEFAULT_MANIFEST_URL): UpdateCheckResult {
         val currentCode = getCurrentVersionCode()
         val currentName = getCurrentVersionName()
