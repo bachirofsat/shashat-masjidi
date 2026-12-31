@@ -239,6 +239,37 @@
           </table>
         </div>
       </div>
+
+      <!-- Full Algeria Mosques Database (8,012 mosques from export.geojson) -->
+      <div id="catalogCard" class="card hidden">
+        <h2>🗄️ 3. قاعدة مساجد الجزائر الكاملة (8,012 مسجداً — OpenStreetMap)</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-top:0">
+          تُصفّى هذه القاعدة تلقائياً حسب الولاية المختارة أعلاه. يمكنك البحث، تصدير قائمة مساجد الولاية لـ Excel، أو ضغط <strong>«اعتماد»</strong> لملء استمارة السجل الرسمي مباشرة.
+        </p>
+        <div class="row">
+          <input id="catSearch" placeholder="🔍 ابحث باسم المسجد أو البلدية..." />
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="catNamedOnly" style="width:auto;" /> إخفاء «مسجد بدون اسم»
+            </label>
+            <button type="button" id="btnExportCatCsv" class="btn btn-outline" style="margin:0;padding:8px 12px;font-size:0.82rem;">📥 تصدير الولاية (CSV)</button>
+          </div>
+        </div>
+        <div id="catCountInfo" style="margin:8px 0;font-weight:700;color:var(--gold-bright);font-size:0.9rem;">جاري تحميل قاعدة مساجد الجزائر...</div>
+        <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم المسجد</th>
+                <th>البلدية</th>
+                <th>الإحداثيات</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="footer">
@@ -336,11 +367,77 @@
         }
         $("directiveForm").classList.remove("hidden");
         $("registryCard").classList.remove("hidden");
+        $("catalogCard").classList.remove("hidden");
         await loadRegistry();
+        await ensureCatalogLoaded();
+        renderCatalog();
       } catch (err) {
         showStatus("nodeStatus", "تعذر تحميل القاعدة المركزية: " + err.message, true);
       }
     }
+
+    let allMosquesCatalog = null;
+    async function ensureCatalogLoaded() {
+      if (allMosquesCatalog !== null) return;
+      try {
+        const resp = await fetch("./algeria_mosques_index.json");
+        allMosquesCatalog = await resp.json();
+      } catch (e) {
+        allMosquesCatalog = [];
+        $("catCountInfo").textContent = "تعذر تحميل قاعدة مساجد الجزائر: " + e.message;
+      }
+    }
+
+    function getFilteredCatalog() {
+      if (!allMosquesCatalog) return [];
+      const wNum = parseInt(activeWilayaId, 10) || 0;
+      const q = ($("catSearch").value || "").trim().toLowerCase();
+      const namedOnly = $("catNamedOnly").checked;
+      return allMosquesCatalog.filter((m) => {
+        if (wNum > 0 && m.w !== wNum) return false;
+        if (namedOnly && m.n === "مسجد بدون اسم") return false;
+        if (q && !m.n.toLowerCase().includes(q) && !m.c.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderCatalog() {
+      const list = getFilteredCatalog();
+      const wNum = parseInt(activeWilayaId, 10) || 0;
+      const scopeLabel = wNum === 0 ? "كافة ولايات الجزائر (58 ولاية)" : `الولاية رقم ${activeWilayaId}`;
+      $("catCountInfo").textContent = `النتائج في ${scopeLabel}: ${list.length} مسجداً (يُعرض أول 150 نتيجة للسرعة)`;
+      const tbody = $("catalogTableBody");
+      tbody.innerHTML = "";
+      list.slice(0, 150).forEach((m) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${m.n}</strong></td>
+          <td>${m.c}</td>
+          <td style="direction:ltr;">${m.lat}, ${m.lng}</td>
+          <td><button type="button" class="btn btn-gold" style="margin:0;padding:5px 10px;font-size:0.8rem;">➕ اعتماد في السجل</button></td>
+        `;
+        tr.querySelector("button").addEventListener("click", () => {
+          $("regName").value = m.n === "مسجد بدون اسم" ? "" : m.n;
+          $("regCommune").value = m.c;
+          $("regLat").value = m.lat;
+          $("regLng").value = m.lng;
+          $("mosqueRegistryForm").scrollIntoView({ behavior: "smooth" });
+          showStatus("regStatusMsg", `تم نقل بيانات «${m.n}» إلى استمارة السجل الرسمي — أضف اسم الإمام ورمز الشاشة واضغط إضافة.`);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    $("catSearch").addEventListener("input", renderCatalog);
+    $("catNamedOnly").addEventListener("change", renderCatalog);
+    $("btnExportCatCsv").addEventListener("click", () => {
+      const list = getFilteredCatalog();
+      const header = "mosqueName,wilayaCode,communeName,latitude,longitude\n";
+      const rows = list.map((m) =>
+        [m.n, m.w, m.c, m.lat, m.lng].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")
+      ).join("\n");
+      downloadFile(`algeria-mosques-wilaya-${activeWilayaId}.csv`, "\uFEFF" + header + rows, "text/csv;charset=utf-8");
+    });
 
     async function loadRegistry() {
       if (!currentUser) return;
