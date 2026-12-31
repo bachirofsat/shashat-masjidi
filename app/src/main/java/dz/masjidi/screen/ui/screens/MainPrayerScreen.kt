@@ -115,9 +115,19 @@ fun MainPrayerScreen(
         settings.showAdhkar,
         settings.showHadith,
         settings.mosqueQuizQuestion,
-        settings.honorRollNames
+        settings.honorRollNames,
+        settings.centralOfficialAnnouncement,
+        settings.centralDirectorateName,
+        settings.centralRamadanBanner
     ) {
         val parts = mutableListOf<String>()
+        if (settings.centralDirectorateSyncEnabled && settings.centralOfficialAnnouncement.isNotBlank()) {
+            val issuer = settings.centralDirectorateName.ifBlank { "وزارة الشؤون الدينية والمديرية" }
+            parts.add("🏛️ بيان رسمي ($issuer): ${settings.centralOfficialAnnouncement.trim()}")
+        }
+        if (settings.centralDirectorateSyncEnabled && settings.centralRamadanBanner.isNotBlank()) {
+            parts.add("🌙 إشعار رسمي: ${settings.centralRamadanBanner.trim()}")
+        }
         if (settings.announcements.isNotBlank()) parts.add("📢 ${settings.announcements.trim()}")
         if (settings.mosqueQuizQuestion.isNotBlank()) parts.add("🏆 سؤال المسجد اليومي: ${settings.mosqueQuizQuestion.trim()}")
         if (settings.honorRollNames.isNotBlank()) {

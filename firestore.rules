@@ -49,6 +49,43 @@ rules_version = '2';
 //   - zakatFitrAmountDzd: string (0..40 chars) - Zakat Al-Fitr amount text
 //   - tahajjudTimeText: string (0..20 chars) - Tahajjud time display text
 //
+// Collection: directorates
+// Document ID: ^(00|0[1-9]|[1-4][0-9]|5[0-8])$
+// Description: Official non-PII Central Ministry ("00") and Wilaya ("01".."58")
+//              directives managed exclusively by verified Central Ministry /
+//              Directorate Admin accounts (isCentralAdmin()).
+//              Mosque TV Boxes read exact documents by wilayaId via REST API.
+//
+// Fields (all 9 required; no extraneous fields permitted):
+//   - adminUid: string (1..128 chars, immutable; must equal request.auth.uid on create)
+//   - updatedAt: int (> 0) - last update timestamp in epoch milliseconds
+//   - wilayaCode: int (0..58, immutable; must match wilayaId) - 0 for National Ministry, 1..58 for Algerian Wilayas
+//   - directorateName: string (1..160 chars) - official directorate or ministry name
+//   - officialAnnouncement: string (0..1000 chars) - official announcement text
+//   - officialZakatFitrDzd: string (0..40 chars) - official Zakat Al-Fitr amount text
+//   - officialHijriOffset: int (-2..2) - official Hijri calendar day offset
+//   - applyHijriOffsetToMosques: bool - whether mosques inherit official Hijri offset
+//   - ramadanOfficialBanner: string (0..500 chars) - official Ramadan banner text
+//
+// Collection: directorate_mosques
+// Document ID: ^[A-Za-z0-9_-]{4,40}$
+// Description: Private official mosque registry entries managed exclusively by
+//              verified Central Ministry / Directorate Admin accounts. Contains
+//              registry metadata and Imam names; zero public access.
+//
+// Fields (all 11 required; no extraneous fields permitted):
+//   - adminUid: string (1..128 chars, immutable; must equal request.auth.uid on create)
+//   - updatedAt: int (> 0) - last update timestamp in epoch milliseconds
+//   - wilayaCode: int (1..58, immutable) - Algerian Wilaya code
+//   - mosqueName: string (1..120 chars) - official mosque name
+//   - communeName: string (1..80 chars) - Algerian commune name
+//   - category: string (1..50 chars) - mosque category
+//   - latitude: number (-90..90) - mosque geographic latitude
+//   - longitude: number (-180..180) - mosque geographic longitude
+//   - imamName: string (0..100 chars) - assigned Imam name (private to admin)
+//   - syncCode: string (0..20 chars) - TV Box pairing/sync code (private to admin)
+//   - status: string (enum: 'active', 'pending', 'maintenance') - registry status
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -63,9 +100,20 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Check if the authenticated user owns the existing document
+    // Verified Central Ministry / Directorate Admin allowlist.
+    // Note: When handed over to the Ministry / Djelfa Directorate, official
+    // ministry/directorate verified emails can be added to this allowlist.
+    function isCentralAdmin() {
+      return request.auth != null &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'bachirofsat@gmail.com';
+    }
+
+    // Check if the authenticated user owns the existing mosque document
     function isDocOwner() {
-      return isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+      return isAuthenticated() &&
+             resource != null &&
+             resource.data.ownerUid == request.auth.uid;
     }
 
     // Verify ownerUid matches the authenticated user on create
@@ -82,6 +130,24 @@ service cloud.firestore {
     // Validate mosque document ID format
     function isValidMosqueId(mosqueId) {
       return mosqueId is string && mosqueId.matches('^MSJ-[A-Z0-9]{6,12}$');
+    }
+
+    // Validate wilaya document ID ("00" for National Ministry, "01".."58" for Algerian Wilayas)
+    function isValidWilayaId(wilayaId) {
+      return wilayaId is string &&
+             (wilayaId.matches('^00$') || wilayaId.matches('^(0[1-9]|[1-4][0-9]|5[0-8])$'));
+    }
+
+    // Verify numeric wilayaCode matches zero-padded string wilayaId
+    function wilayaCodeMatchesId(wilayaCode, wilayaId) {
+      return (wilayaId == '00' && wilayaCode == 0) ||
+             (wilayaCode >= 1 && wilayaCode <= 9 && wilayaId == '0' + string(wilayaCode)) ||
+             (wilayaCode >= 10 && wilayaCode <= 58 && wilayaId == string(wilayaCode));
+    }
+
+    // Validate directorate_mosques document ID format
+    function isValidEntryId(entryId) {
+      return entryId is string && entryId.matches('^[A-Za-z0-9_-]{4,40}$');
     }
 
     // Validate string type and length bounds
@@ -198,6 +264,68 @@ service cloud.firestore {
              isValidMosqueDisplayAndRamadan(data);
     }
 
+    function directorateAllowedFields() {
+      return [
+        'adminUid',
+        'updatedAt',
+        'wilayaCode',
+        'directorateName',
+        'officialAnnouncement',
+        'officialZakatFitrDzd',
+        'officialHijriOffset',
+        'applyHijriOffsetToMosques',
+        'ramadanOfficialBanner'
+      ];
+    }
+
+    function isValidDirectorate(data, wilayaId) {
+      return data.keys().hasOnly(directorateAllowedFields()) &&
+             data.keys().hasAll(directorateAllowedFields()) &&
+             isValidString(data.adminUid, 1, 128) &&
+             data.updatedAt is int && data.updatedAt > 0 &&
+             isValidIntRange(data.wilayaCode, 0, 58) &&
+             wilayaCodeMatchesId(data.wilayaCode, wilayaId) &&
+             isValidString(data.directorateName, 1, 160) &&
+             isValidString(data.officialAnnouncement, 0, 1000) &&
+             isValidString(data.officialZakatFitrDzd, 0, 40) &&
+             isValidIntRange(data.officialHijriOffset, -2, 2) &&
+             data.applyHijriOffsetToMosques is bool &&
+             isValidString(data.ramadanOfficialBanner, 0, 500);
+    }
+
+    function directorateMosqueAllowedFields() {
+      return [
+        'adminUid',
+        'updatedAt',
+        'wilayaCode',
+        'mosqueName',
+        'communeName',
+        'category',
+        'latitude',
+        'longitude',
+        'imamName',
+        'syncCode',
+        'status'
+      ];
+    }
+
+    function isValidDirectorateMosque(data) {
+      return data.keys().hasOnly(directorateMosqueAllowedFields()) &&
+             data.keys().hasAll(directorateMosqueAllowedFields()) &&
+             isValidString(data.adminUid, 1, 128) &&
+             data.updatedAt is int && data.updatedAt > 0 &&
+             isValidIntRange(data.wilayaCode, 1, 58) &&
+             isValidString(data.mosqueName, 1, 120) &&
+             isValidString(data.communeName, 1, 80) &&
+             isValidString(data.category, 1, 50) &&
+             isValidNumberRange(data.latitude, -90, 90) &&
+             isValidNumberRange(data.longitude, -180, 180) &&
+             isValidString(data.imamName, 0, 100) &&
+             isValidString(data.syncCode, 0, 20) &&
+             data.status is string &&
+             data.status in ['active', 'pending', 'maintenance'];
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -224,6 +352,65 @@ service cloud.firestore {
 
       // Only the owning Imam may delete their mosque document.
       allow delete: if isDocOwner() && isValidMosqueId(mosqueId);
+    }
+
+    match /directorates/{wilayaId} {
+      // Mosque TV Boxes read official non-PII Ministry ("00") or Wilaya ("01".."58") directives by exact ID.
+      allow get: if isValidWilayaId(wilayaId);
+
+      // Verified Central Admin or owning authenticated admin may list directorate documents.
+      allow list: if isCentralAdmin() ||
+                     (isAuthenticated() && resource.data.adminUid == request.auth.uid);
+
+      // Only verified Central Admin may create a directorate document (prevents unverified self-claim).
+      allow create: if isCentralAdmin() &&
+                       isValidWilayaId(wilayaId) &&
+                       isValidDirectorate(request.resource.data, wilayaId) &&
+                       request.resource.data.adminUid == request.auth.uid;
+
+      // Only the owning verified Central Admin may update; adminUid and wilayaCode are immutable.
+      allow update: if isCentralAdmin() &&
+                       isValidWilayaId(wilayaId) &&
+                       resource != null &&
+                       resource.data.adminUid == request.auth.uid &&
+                       request.resource.data.adminUid == resource.data.adminUid &&
+                       request.resource.data.wilayaCode == resource.data.wilayaCode &&
+                       isValidDirectorate(request.resource.data, wilayaId);
+
+      // Only the owning verified Central Admin may delete a directorate document.
+      allow delete: if isCentralAdmin() &&
+                       resource != null &&
+                       resource.data.adminUid == request.auth.uid;
+    }
+
+    match /directorate_mosques/{entryId} {
+      // Private official mosque registry (contains Imam names & sync codes); zero public access.
+      allow get: if isCentralAdmin() ||
+                    (isAuthenticated() && resource != null && resource.data.adminUid == request.auth.uid);
+
+      // Verified Central Admin or owning authenticated admin may list registry entries.
+      allow list: if isCentralAdmin() ||
+                     (isAuthenticated() && resource.data.adminUid == request.auth.uid);
+
+      // Only verified Central Admin may create a registry entry.
+      allow create: if isCentralAdmin() &&
+                       isValidEntryId(entryId) &&
+                       isValidDirectorateMosque(request.resource.data) &&
+                       request.resource.data.adminUid == request.auth.uid;
+
+      // Only the owning verified Central Admin may update; adminUid and wilayaCode are immutable.
+      allow update: if isCentralAdmin() &&
+                       isValidEntryId(entryId) &&
+                       resource != null &&
+                       resource.data.adminUid == request.auth.uid &&
+                       request.resource.data.adminUid == resource.data.adminUid &&
+                       request.resource.data.wilayaCode == resource.data.wilayaCode &&
+                       isValidDirectorateMosque(request.resource.data);
+
+      // Only the owning verified Central Admin may delete a registry entry.
+      allow delete: if isCentralAdmin() &&
+                       resource != null &&
+                       resource.data.adminUid == request.auth.uid;
     }
 
     // ===============================================================

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>القاعدة المركزية لوزارة الشؤون الدينية والمديريات — شاشة مسجدي</title>
+  <style>
+    :root {
+      --bg: #041b11;
+      --card: #072b1b;
+      --card2: #0c3d26;
+      --gold: #d4af37;
+      --gold-bright: #f7df87;
+      --ivory: #f8f4e3;
+      --muted: #b8cfb9;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0b462b 0%, var(--bg) 75%);
+      color: var(--ivory);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #06341e, #0f5132);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    }
+    .header .rep { color: var(--gold-bright); font-weight: 700; font-size: 0.95rem; }
+    .header h1 { margin: 4px 0 6px; color: #fff; font-size: 1.55rem; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      color: var(--gold-bright);
+      font-size: 1.12rem;
+      border-bottom: 1px solid rgba(212,175,55,0.3);
+      padding-bottom: 6px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--gold-bright); margin: 8px 0 4px; font-weight: 700; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.2px solid rgba(212, 175, 55, 0.45);
+      background: #041910;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 16px; border-radius: 11px; border: none; cursor: pointer;
+      font-weight: 800; font-size: 0.95rem; margin-top: 10px;
+    }
+    .btn-full { width: 100%; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-bright)); color: #052214; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--gold); color: var(--gold-bright); }
+    .btn-danger { background: #7f1d1d; color: #fff; padding: 6px 10px; font-size: 0.82rem; margin: 0; }
+    .status {
+      padding: 10px 12px; border-radius: 10px; margin-top: 10px;
+      font-weight: 700; font-size: 0.9rem; display: none;
+    }
+    .status.ok { display: block; background: rgba(22,101,52,0.75); border: 1px solid var(--ok); color: #dcfce7; }
+    .status.err { display: block; background: rgba(127,29,29,0.75); border: 1px solid var(--err); color: #fee2e2; }
+    .badge {
+      display: inline-block; background: rgba(212,175,55,0.18); border: 1px solid var(--gold);
+      color: var(--gold-bright); padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 10px;
+      background: #041910; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(212,175,55,0.35);
+    }
+    .toggle-row input { width: auto; transform: scale(1.3); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { padding: 8px; border: 1px solid rgba(212,175,55,0.3); text-align: right; }
+    th { background: #052516; color: var(--gold-bright); }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box {
+      background: #052416; border: 1px solid rgba(212,175,55,0.45);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-box .num { font-size: 1.5rem; font-weight: 800; color: var(--gold-bright); }
+    .stat-box .lbl { font-size: 0.82rem; color: var(--muted); }
+    .footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="rep">الجمهورية الجزائرية الديمقراطية الشعبية • وزارة الشؤون الدينية والأوقاف</div>
+      <h1>🏛️ القاعدة المركزية للوزارة ومديريات الشؤون الدينية — شاشة مسجدي</h1>
+      <p>بث البيانات الرسمية، توحيد الهلال وزكاة الفطر، وإدارة السجل المركزي لمساجد الولاية (تتزامن تلقائياً مع كافة شاشات المساجد)</p>
+    </div>
+
+    <!-- Auth Card -->
+    <div id="authCard" class="card">
+      <h2>🔐 دخول مسؤول الوزارة أو مديرية الشؤون الدينية (Google / Gmail)</h2>
+      <p style="font-size:0.9rem;color:var(--muted);margin-top:0">
+        سجّل الدخول بحسابك الرسمي لإنشاء وإدارة القاعدة المركزية لمديريتك (مثلاً: ولاية الجلفة 17) أو المستوى الوطني (00). بمجرد إنشاء القاعدة تصبح محمية وحصرية بحسابك.
+      </p>
+      <button id="btnGoogleLogin" class="btn btn-gold btn-full">تسجيل الدخول بحساب Google (Gmail)</button>
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span class="badge" id="adminBadge">المسؤول: ...</span>
+          <button id="btnLogout" class="btn btn-outline" style="margin:0;padding:6px 14px;font-size:0.85rem;">تسجيل الخروج</button>
+        </div>
+
+        <label for="wilayaSelect">اختر نطاق القاعدة المركزية (الوزارة الوطنية أو مديرية ولاية):</label>
+        <div class="row">
+          <select id="wilayaSelect"></select>
+          <button id="btnLoadNode" class="btn btn-gold" style="margin-top:0;">🏛️ فتح / إنشاء القاعدة المركزية</button>
+        </div>
+        <div id="nodeStatus" class="status"></div>
+      </div>
+
+      <!-- Directives Form -->
+      <form id="directiveForm" class="card hidden">
+        <h2>📢 1. البث المركزي والتوجيهات الرسمية لشاشات المساجد</h2>
+        <p style="font-size:0.86rem;color:var(--muted);margin-top:0">
+          كل بيان أو تعديل تحفظه هنا يصل تلقائياً إلى جميع شاشات مساجد هذا النطاق خلال ثوانٍ!
+        </p>
+
+        <label>اسم الهيئة الرسمية (يظهر مع البيان في شاشات المساجد)</label>
+        <input id="directorateName" required maxlength="160" />
+
+        <label>📢 البيان الرسمي العاجل (يظهر بأولوية في الشريط السفلي لكل شاشات المساجد)</label>
+        <textarea id="officialAnnouncement" maxlength="1000" placeholder="مثال: تعلن مديرية الشؤون الدينية والأوقاف لولاية الجلفة عن إقامة صلاة الاستسقاء يوم السبت على الساعة 09:00 صباحاً..."></textarea>
+
+        <div class="row">
+          <div>
+            <label>🤲 قيمة زكاة الفطر الرسمية (تُحدّث تلقائياً في كل المساجد)</label>
+            <input id="officialZakatFitrDzd" maxlength="40" placeholder="150 دج" />
+          </div>
+          <div>
+            <label>🌙 تعديل قرار لجنة الأهلة بالأيام (-2 إلى +2)</label>
+            <input id="officialHijriOffset" type="number" min="-2" max="2" value="0" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <input type="checkbox" id="applyHijriOffsetToMosques" />
+          <label for="applyHijriOffsetToMosques" style="margin:0;">توحيد التاريخ الهجري تلقائياً في جميع مساجد الولاية حسب القيمة أعلاه</label>
+        </div>
+
+        <label>✨ إشعار رمضاني / مناسبات دينية رسمي (مثال: وقت صلاة العيد، ليلة القدر)</label>
+        <input id="ramadanOfficialBanner" maxlength="500" placeholder="مثال: تقام صلاة عيد الفطر المبارك بمساجد ولاية الجلفة على الساعة 07:00 صباحاً" />
+
+        <button type="submit" class="btn btn-gold btn-full">📡 نشر وتعميم البيان الرسمي الآن على كافة شاشات المساجد</button>
+        <div id="directiveStatus" class="status"></div>
+      </form>
+
+      <!-- Official Central Mosque Registry -->
+      <div id="registryCard" class="card hidden">
+        <h2>🗂️ 2. السجل المركزي لمساجد الولاية / المديرية (متابعة ومراقبة)</h2>
+        <div class="stats-bar">
+          <div class="stat-box"><div class="num" id="statTotal">0</div><div class="lbl">إجمالي المساجد المسجّلة</div></div>
+          <div class="stat-box"><div class="num" id="statActive">0</div><div class="lbl">شاشات نشطة ومربوطة</div></div>
+          <div class="stat-box"><div class="num" id="statPending">0</div><div class="lbl">قيد التهيئة / الصيانة</div></div>
+        </div>
+
+        <form id="mosqueRegistryForm">
+          <div class="row3">
+            <div><label>اسم المسجد الرسمي</label><input id="regName" required maxlength="120" placeholder="مسجد عقبة بن نافع" /></div>
+            <div><label>البلدية / الدائرة</label><input id="regCommune" required maxlength="80" placeholder="الجلفة" /></div>
+            <div>
+              <label>التصنيف الرسمي</label>
+              <select id="regCategory">
+                <option value="مسجد جامع">مسجد جامع</option>
+                <option value="مسجد حي">مسجد حي</option>
+                <option value="مسجد قطب">مسجد قطب</option>
+                <option value="مصلى / مدرسة قرآنية">مصلى / مدرسة قرآنية</option>
+              </select>
+            </div>
+          </div>
+          <div class="row3">
+            <div><label>خط العرض (Lat)</label><input id="regLat" type="number" step="0.0001" value="34.6728" required /></div>
+            <div><label>خط الطول (Lng)</label><input id="regLng" type="number" step="0.0001" value="3.2630" required /></div>
+            <div><label>اسم الإمام المكلّف</label><input id="regImam" maxlength="100" placeholder="الشيخ ..." /></div>
+          </div>
+          <div class="row">
+            <div><label>رمز ربط شاشة التلفاز (MSJ-XXXXXX)</label><input id="regSyncCode" maxlength="20" placeholder="MSJ-XXXXXX" style="direction:ltr;" /></div>
+            <div>
+              <label>حالة الشاشة</label>
+              <select id="regStatus">
+                <option value="active">نشطة (مربوطة)</option>
+                <option value="pending">قيد التهيئة</option>
+                <option value="maintenance">تحت الصيانة</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-gold">➕ إضافة مسجد للسجل المركزي</button>
+            <button type="button" id="btnExportCsv" class="btn btn-outline">📥 تصدير السجل (Excel / CSV)</button>
+            <button type="button" id="btnExportJson" class="btn btn-outline">📥 تصدير السجل (JSON)</button>
+          </div>
+          <div id="regStatusMsg" class="status"></div>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>المسجد</th>
+                <th>البلدية</th>
+                <th>التصنيف</th>
+                <th>الإمام</th>
+                <th>رمز الشاشة</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="registryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      منظومة «شاشة مسجدي» — مشروع جزائري مفتوح المصدر (MIT) ومجاني 100% في سبيل الله<br />
+      إعداد وتطوير: حميدي البشير (0696380965) • صدقة جارية على والده رحمه الله
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZ3FM2ZDbCcvGg1OJsf4Waf4lxVsfrLYE",
+      authDomain: "level-habitat-pxnr0.firebaseapp.com",
+      projectId: "level-habitat-pxnr0",
+      storageBucket: "level-habitat-pxnr0.firebasestorage.app",
+      messagingSenderId: "697359054250",
+      appId: "1:697359054250:web:7014243a287fa8b86267d3"
+    };
+
+    const WILAYAS = [
+      ["00", "الوزارة المركزية — وزارة الشؤون الدينية والأوقاف (كافة الولايات)"],
+      ["17", "17 — مديرية الشؤون الدينية والأوقاف لولاية الجلفة"],
+      ["16", "16 — ولاية الجزائر"], ["01", "01 — أدرار"], ["02", "02 — الشلف"], ["03", "03 — الأغواط"],
+      ["04", "04 — أم البواقي"], ["05", "05 — باتنة"], ["06", "06 — بجاية"], ["07", "07 — بسكرة"],
+      ["08", "08 — بشار"], ["09", "09 — البليدة"], ["10", "10 — البويرة"], ["11", "11 — تمنراست"],
+      ["12", "12 — تبسة"], ["13", "13 — تلمسان"], ["14", "14 — تيارت"], ["15", "15 — تيزي وزو"],
+      ["18", "18 — جيجل"], ["19", "19 — سطيف"], ["20", "20 — سعيدة"], ["21", "21 — سكيكدة"],
+      ["22", "22 — سيدي بلعباس"], ["23", "23 — عنابة"], ["24", "24 — قالمة"], ["25", "25 — قسنطينة"],
+      ["26", "26 — المدية"], ["27", "27 — مستغانم"], ["28", "28 — المسيلة"], ["29", "29 — معسكر"],
+      ["30", "30 — ورقلة"], ["31", "31 — وهران"], ["32", "32 — البيض"], ["33", "33 — إليزي"],
+      ["34", "34 — برج بوعريريج"], ["35", "35 — بومرداس"], ["36", "36 — الطارف"], ["37", "37 — تندوف"],
+      ["38", "38 — تيسمسيلت"], ["39", "39 — الوادي"], ["40", "40 — خنشلة"], ["41", "41 — سوق أهراس"],
+      ["42", "42 — تيبازة"], ["43", "43 — ميلة"], ["44", "44 — عين الدفلى"], ["45", "45 — النعامة"],
+      ["46", "46 — عين تموشنت"], ["47", "47 — غرداية"], ["48", "48 — غليزان"], ["49", "49 — تيميمون"],
+      ["50", "50 — برج باجي مختار"], ["51", "51 — أولاد جلال"], ["52", "52 — بني عباس"], ["53", "53 — عين صالح"],
+      ["54", "54 — عين قزام"], ["55", "55 — تقرت"], ["56", "56 — جانت"], ["57", "57 — المغير"], ["58", "58 — المنيعة"]
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, "shashat-masjidi-db");
+    const provider = new GoogleAuthProvider();
+    const $ = (id) => document.getElementById(id);
+
+    WILAYAS.forEach(([code, label]) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = label;
+      $("wilayaSelect").appendChild(opt);
+    });
+    $("wilayaSelect").value = "17"; // Default to Djelfa
+
+    let currentUser = null;
+    let activeWilayaId = "17";
+    let registryEntries = [];
+
+    function showStatus(id, msg, isErr = false) {
+      const el = $(id);
+      el.textContent = msg;
+      el.className = "status " + (isErr ? "err" : "ok");
+    }
+
+    async function loadDirectorateNode(wilayaId) {
+      activeWilayaId = wilayaId;
+      try {
+        const ref = doc(db, "directorates", wilayaId);
+        const snap = await getDoc(ref);
+        const defaultName = WILAYAS.find((w) => w[0] === wilayaId)?.[1] || "مديرية الشؤون الدينية والأوقاف";
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.adminUid && d.adminUid !== currentUser.uid) {
+            showStatus("nodeStatus", "هذه القاعدة المركزية مرتبطة بحساب مسؤول آخر ولا يمكن تعديلها من هذا الحساب.", true);
+            $("directiveForm").classList.add("hidden");
+            $("registryCard").classList.add("hidden");
+            return;
+          }
+          $("directorateName").value = d.directorateName || defaultName;
+          $("officialAnnouncement").value = d.officialAnnouncement || "";
+          $("officialZakatFitrDzd").value = d.officialZakatFitrDzd || "150 دج";
+          $("officialHijriOffset").value = d.officialHijriOffset ?? 0;
+          $("applyHijriOffsetToMosques").checked = Boolean(d.applyHijriOffsetToMosques);
+          $("ramadanOfficialBanner").value = d.ramadanOfficialBanner || "";
+          showStatus("nodeStatus", `✅ تم تحميل القاعدة المركزية: ${d.directorateName}`);
+        } else {
+          $("directorateName").value = defaultName;
+          $("officialAnnouncement").value = "";
+          $("officialZakatFitrDzd").value = "150 دج";
+          $("officialHijriOffset").value = 0;
+          $("applyHijriOffsetToMosques").checked = false;
+          $("ramadanOfficialBanner").value = "";
+          showStatus("nodeStatus", `🆕 جاهز لإنشاء القاعدة المركزية لأول مرة (${defaultName}) — اضغط «نشر وتعميم» لحفظها باسم حسابك.`);
+        }
+        $("directiveForm").classList.remove("hidden");
+        $("registryCard").classList.remove("hidden");
+        await loadRegistry();
+      } catch (err) {
+        showStatus("nodeStatus", "تعذر تحميل القاعدة المركزية: " + err.message, true);
+      }
+    }
+
+    async function loadRegistry() {
+      if (!currentUser) return;
+      const q = query(collection(db, "directorate_mosques"), where("adminUid", "==", currentUser.uid));
+      const snap = await getDocs(q);
+      registryEntries = [];
+      snap.forEach((d) => registryEntries.push({ id: d.id, ...d.data() }));
+      registryEntries.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const active = registryEntries.filter((x) => x.status === "active").length;
+      $("statTotal").textContent = registryEntries.length;
+      $("statActive").textContent = active;
+      $("statPending").textContent = registryEntries.length - active;
+
+      const tbody = $("registryTableBody");
+      tbody.innerHTML = "";
+      const statusMap = { active: "✅ نشطة", pending: "⏳ قيد التهيئة", maintenance: "🔧 صيانة" };
+      registryEntries.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.mosqueName}</strong></td>
+          <td>${item.communeName}</td>
+          <td>${item.category}</td>
+          <td>${item.imamName || "—"}</td>
+          <td style="direction:ltr;">${item.syncCode || "—"}</td>
+          <td>${statusMap[item.status] || item.status}</td>
+          <td><button class="btn btn-danger" data-del="${item.id}">حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await deleteDoc(doc(db, "directorate_mosques", btn.dataset.del));
+          await loadRegistry();
+        });
+      });
+    }
+
+    $("btnGoogleLogin").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showStatus("authStatus", "تعذر تسجيل الدخول: " + err.message, true);
+      }
+    });
+    $("btnLogout").addEventListener("click", () => signOut(auth));
+    $("btnLoadNode").addEventListener("click", () => loadDirectorateNode($("wilayaSelect").value));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        $("authCard").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        $("adminBadge").textContent = "المسؤول المركزي: " + (user.email || user.displayName);
+        await loadDirectorateNode($("wilayaSelect").value);
+      } else {
+        $("authCard").classList.remove("hidden");
+        $("dashboard").classList.add("hidden");
+      }
+    });
+
+    $("directiveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const offset = Math.max(-2, Math.min(2, parseInt($("officialHijriOffset").value, 10) || 0));
+      const payload = {
+        adminUid: currentUser.uid,
+        updatedAt: Date.now(),
+        wilayaCode: parseInt(activeWilayaId, 10) || 0,
+        directorateName: $("directorateName").value.trim().slice(0, 160),
+        officialAnnouncement: $("officialAnnouncement").value.trim().slice(0, 1000),
+        officialZakatFitrDzd: $("officialZakatFitrDzd").value.trim().slice(0, 40),
+        officialHijriOffset: offset,
+        applyHijriOffsetToMosques: Boolean($("applyHijriOffsetToMosques").checked),
+        ramadanOfficialBanner: $("ramadanOfficialBanner").value.trim().slice(0, 500)
+      };
+      try {
+        await setDoc(doc(db, "directorates", activeWilayaId), payload);
+        showStatus("directiveStatus", "✅ تم نشر البيان الرسمي بنجاح! ستتحدث كافة شاشات المساجد المرتبطة تلقائياً.");
+      } catch (err) {
+        showStatus("directiveStatus", "تعذر النشر: " + err.message, true);
+      }
+    });
+
+    $("mosqueRegistryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const entryId = "M_" + activeWilayaId + "_" + Date.now();
+      const wCode = Math.max(1, Math.min(58, parseInt(activeWilayaId, 10) || 17));
+      const payload = {
+        adminUid: currentUser.uid,
+        updatedAt: Date.now(),
+        wilayaCode: wCode,
+        mosqueName: $("regName").value.trim().slice(0, 120),
+        communeName: $("regCommune").value.trim().slice(0, 80),
+        category: $("regCategory").value.slice(0, 50),
+        latitude: Math.max(-90, Math.min(90, parseFloat($("regLat").value) || 34.6728)),
+        longitude: Math.max(-180, Math.min(180, parseFloat($("regLng").value) || 3.2630)),
+        imamName: $("regImam").value.trim().slice(0, 100),
+        syncCode: $("regSyncCode").value.trim().toUpperCase().slice(0, 20),
+        status: $("regStatus").value
+      };
+      try {
+        await setDoc(doc(db, "directorate_mosques", entryId), payload);
+        $("regName").value = "";
+        $("regImam").value = "";
+        $("regSyncCode").value = "";
+        showStatus("regStatusMsg", "✅ تمت إضافة المسجد إلى السجل المركزي بنجاح.");
+        await loadRegistry();
+      } catch (err) {
+        showStatus("regStatusMsg", "تعذر الحفظ: " + err.message, true);
+      }
+    });
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    $("btnExportJson").addEventListener("click", () => {
+      downloadFile(`mosques-wilaya-${activeWilayaId}.json`, JSON.stringify(registryEntries, null, 2), "application/json");
+    });
+
+    $("btnExportCsv").addEventListener("click", () => {
+      const header = "mosqueName,communeName,category,latitude,longitude,imamName,syncCode,status\n";
+      const rows = registryEntries.map((r) =>
+        [r.mosqueName, r.communeName, r.category, r.latitude, r.longitude, r.imamName, r.syncCode, r.status]
+          .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")
+      ).join("\n");
+      downloadFile(`mosques-wilaya-${activeWilayaId}.csv`, "\uFEFF" + header + rows, "text/csv;charset=utf-8");
+    });
+  </script>
+</body>
+</html>

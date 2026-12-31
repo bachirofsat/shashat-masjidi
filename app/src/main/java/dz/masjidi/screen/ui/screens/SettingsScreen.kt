@@ -278,6 +278,8 @@ fun SettingsScreen(
     onCheckUpdateNow: () -> Unit,
     onOpenImamRemotePortal: () -> Unit,
     onSyncCloudNow: () -> Unit,
+    onOpenMinistryCentralPortal: () -> Unit,
+    onSyncCentralNow: () -> Unit,
     onChangePin: (String) -> Unit,
     onOpenPrintableQr: () -> Unit,
     onTestAdhanRegular: () -> Unit,
@@ -1157,6 +1159,73 @@ fun SettingsScreen(
                                         fontSize = 10.sp,
                                         textAlign = TextAlign.Center,
                                         lineHeight = 13.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item { SectionHeader("🏛️ القاعدة المركزية لوزارة الشؤون الدينية ومديرية الولاية") }
+                    item {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0xBB072D1B))
+                                .border(1.5.dp, palette.gold.copy(alpha = 0.75f), RoundedCornerShape(14.dp))
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                text = "تتيح هذه الخاصية ربط المسجد بالقاعدة المركزية للوزارة (00) ومديرية الشؤون الدينية لولاية ${settings.wilayaName} (${String.format("%02d", settings.wilayaCode)}) لاستقبال البيانات الرسمية، توحيد قرار لجنة الأهلة، وقيمة زكاة الفطر تلقائياً.",
+                                color = palette.ivory,
+                                fontFamily = fonts.body,
+                                fontSize = 12.sp
+                            )
+                            if (settings.centralOfficialAnnouncement.isNotBlank()) {
+                                Text(
+                                    text = "آخر بيان رسمي (${settings.centralDirectorateName.ifBlank { "المديرية" }}): ${settings.centralOfficialAnnouncement}",
+                                    color = Color(0xFF9DF5B6),
+                                    fontFamily = fonts.body,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                            ToggleCard(
+                                label = "تفعيل الاشتراك في القاعدة المركزية للوزارة ومديرية الولاية",
+                                checked = settings.centralDirectorateSyncEnabled,
+                                onToggle = {
+                                    onUpdate(settings.copy(centralDirectorateSyncEnabled = !settings.centralDirectorateSyncEnabled))
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TvActionCard(
+                                    onClick = onOpenMinistryCentralPortal,
+                                    containerColor = Color(0xFFD4AF37),
+                                    modifier = Modifier.weight(1.3f)
+                                ) {
+                                    Text(
+                                        text = "🏛️ إنشاء / فتح القاعدة المركزية (للوزارة والمديرية)",
+                                        color = Color(0xFF062516),
+                                        fontFamily = fonts.body,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                        maxLines = 1
+                                    )
+                                }
+                                TvActionCard(
+                                    onClick = onSyncCentralNow,
+                                    containerColor = palette.cardActiveBg,
+                                    modifier = Modifier.weight(0.9f)
+                                ) {
+                                    Text(
+                                        text = "🔄 تحديث البيانات الرسمية الآن",
+                                        color = palette.goldBright,
+                                        fontFamily = fonts.body,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        maxLines = 1
                                     )
                                 }
                             }

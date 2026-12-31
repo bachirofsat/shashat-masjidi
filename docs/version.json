@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5.0",
+  "versionCode": 7,
+  "versionName": "1.6.0",
   "apkUrl": "https://bachirofsat.github.io/shashat-masjidi/shashat-masjidi.apk",
-  "releaseNotes": "الإصدار 1.5.0: التحكم الكامل بشاشة تلفاز المسجد عن بُعد من جوال الإمام بحساب Google / Gmail (إعلانات، مواقيت، رمضان، واتساب، وسؤال اليوم) مع مزامنة تلقائية كل 15 ثانية.",
+  "releaseNotes": "الإصدار 1.6.0: إضافة القاعدة المركزية للوزارة ومديريات الشؤون الدينية (بث البيانات الرسمية، توحيد الهلال وزكاة الفطر، وسجل المساجد المركزي للولاية).",
   "mandatory": false
 }

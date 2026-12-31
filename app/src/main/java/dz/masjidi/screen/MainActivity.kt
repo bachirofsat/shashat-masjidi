@@ -175,6 +175,24 @@ private fun ShashatMasjidiApp(
         }
     }
 
+    // Central Ministry & Wilaya Directorate Directives sync (every 60 seconds; silent when offline)
+    LaunchedEffect(settings.centralDirectorateSyncEnabled, settings.wilayaCode) {
+        if (!settings.centralDirectorateSyncEnabled) return@LaunchedEffect
+        delay(6_000L)
+        while (true) {
+            val currentSnapshot = settings
+            val res = withContext(Dispatchers.IO) {
+                cloudSyncManager.fetchCentralDirectorateFeed(currentSnapshot, currentSnapshot.centralLastSyncedAt)
+            }
+            if (res.updatedSettings != null) {
+                settings = res.updatedSettings
+                settingsRepo.save(res.updatedSettings)
+                statusMessage = res.statusText
+            }
+            delay(60_000L)
+        }
+    }
+
     // Silent background OTA update check (10s after start, then every 6 hours; zero impact when offline)
     LaunchedEffect(settings.autoCheckUpdates) {
         if (!settings.autoCheckUpdates) return@LaunchedEffect
@@ -607,6 +625,23 @@ private fun ShashatMasjidiApp(
                                 val synced = res.updatedSettings.copy(cloudLastSyncedAt = res.remoteUpdatedAt)
                                 settings = synced
                                 settingsRepo.save(synced)
+                            }
+                            statusMessage = res.statusText
+                        }
+                    },
+                    onOpenMinistryCentralPortal = {
+                        openExternalUrl(CloudSyncManager.MINISTRY_ADMIN_PORTAL_URL)
+                    },
+                    onSyncCentralNow = {
+                        statusMessage = "جاري جلب البيانات الرسمية من القاعدة المركزية..."
+                        coroutineScope.launch {
+                            val currentSnapshot = settings
+                            val res = withContext(Dispatchers.IO) {
+                                cloudSyncManager.fetchCentralDirectorateFeed(currentSnapshot, 0L)
+                            }
+                            if (res.updatedSettings != null) {
+                                settings = res.updatedSettings
+                                settingsRepo.save(res.updatedSettings)
                             }
                             statusMessage = res.statusText
                         }

@@ -118,7 +118,14 @@ data class MosqueSettings(
     // Imam Cloud Remote Control (v1.5)
     val cloudSyncEnabled: Boolean = true,
     val cloudSyncCode: String = "",
-    val cloudLastSyncedAt: Long = 0L
+    val cloudLastSyncedAt: Long = 0L,
+
+    // Central Ministry / Directorate Database Sync (v1.6)
+    val centralDirectorateSyncEnabled: Boolean = true,
+    val centralLastSyncedAt: Long = 0L,
+    val centralDirectorateName: String = "",
+    val centralOfficialAnnouncement: String = "",
+    val centralRamadanBanner: String = ""
 ) {
     fun prayerOffsets(): PrayerOffsets = PrayerOffsets(
         fajr = fajrOffset,
@@ -209,6 +216,11 @@ data class MosqueSettings(
         obj.put("cloudSyncEnabled", cloudSyncEnabled)
         obj.put("cloudSyncCode", cloudSyncCode)
         obj.put("cloudLastSyncedAt", cloudLastSyncedAt)
+        obj.put("centralDirectorateSyncEnabled", centralDirectorateSyncEnabled)
+        obj.put("centralLastSyncedAt", centralLastSyncedAt)
+        obj.put("centralDirectorateName", centralDirectorateName)
+        obj.put("centralOfficialAnnouncement", centralOfficialAnnouncement)
+        obj.put("centralRamadanBanner", centralRamadanBanner)
         return obj.toString(2)
     }
 
@@ -218,7 +230,7 @@ data class MosqueSettings(
         const val DEFAULT_LANDING_PAGE_URL =
             "https://bachirofsat.github.io/shashat-masjidi/"
         const val DOWNLOADER_CODE = "6549653"
-        const val APP_VERSION_LABEL = "v1.5"
+        const val APP_VERSION_LABEL = "v1.6"
         const val APP_SIZE_LABEL = "16.3 MB"
 
         fun fromJson(jsonStr: String): MosqueSettings {
@@ -296,7 +308,12 @@ data class MosqueSettings(
                 tahajjudTimeText = obj.optString("tahajjudTimeText", d.tahajjudTimeText),
                 cloudSyncEnabled = obj.optBoolean("cloudSyncEnabled", d.cloudSyncEnabled),
                 cloudSyncCode = obj.optString("cloudSyncCode", d.cloudSyncCode),
-                cloudLastSyncedAt = obj.optLong("cloudLastSyncedAt", d.cloudLastSyncedAt)
+                cloudLastSyncedAt = obj.optLong("cloudLastSyncedAt", d.cloudLastSyncedAt),
+                centralDirectorateSyncEnabled = obj.optBoolean("centralDirectorateSyncEnabled", d.centralDirectorateSyncEnabled),
+                centralLastSyncedAt = obj.optLong("centralLastSyncedAt", d.centralLastSyncedAt),
+                centralDirectorateName = obj.optString("centralDirectorateName", d.centralDirectorateName),
+                centralOfficialAnnouncement = obj.optString("centralOfficialAnnouncement", d.centralOfficialAnnouncement),
+                centralRamadanBanner = obj.optString("centralRamadanBanner", d.centralRamadanBanner)
             )
         }
     }

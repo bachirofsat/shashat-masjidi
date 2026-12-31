@@ -26,6 +26,7 @@ class CloudSyncManager {
         const val FIREBASE_PROJECT_ID = "level-habitat-pxnr0"
         const val FIRESTORE_DATABASE_ID = "shashat-masjidi-db"
         const val IMAM_PORTAL_BASE_URL = "https://bachirofsat.github.io/shashat-masjidi/imam.html"
+        const val MINISTRY_ADMIN_PORTAL_URL = "https://bachirofsat.github.io/shashat-masjidi/ministry-admin.html"
 
         private val CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         private val rng = SecureRandom()
@@ -148,6 +149,87 @@ class CloudSyncManager {
                 isConnected = false
             )
         }
+    }
+
+    /**
+     * Fetches official central directives from /directorates/{wilayaId} (and /directorates/00 National Ministry).
+     * Works 100% without Google Play Services and stays completely silent when offline.
+     */
+    fun fetchCentralDirectorateFeed(
+        current: MosqueSettings,
+        lastAppliedCentralAt: Long
+    ): CloudSyncResult {
+        val wilayaId = String.format("%02d", current.wilayaCode.coerceIn(1, 58))
+        val candidates = listOf(wilayaId, "00")
+        var newestFields: JSONObject? = null
+        var newestUpdatedAt = lastAppliedCentralAt
+        var anyReachable = false
+
+        for (docId in candidates) {
+            try {
+                val endpoint =
+                    "https://firestore.googleapis.com/v1/projects/$FIREBASE_PROJECT_ID/databases/$FIRESTORE_DATABASE_ID/documents/directorates/$docId"
+                val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 6000
+                    requestMethod = "GET"
+                    setRequestProperty("Cache-Control", "no-cache")
+                }
+                val code = conn.responseCode
+                if (code == HttpURLConnection.HTTP_NOT_FOUND) {
+                    conn.disconnect()
+                    anyReachable = true
+                    continue
+                }
+                if (code != HttpURLConnection.HTTP_OK) {
+                    conn.disconnect()
+                    continue
+                }
+                anyReachable = true
+                val body = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                conn.disconnect()
+                val fields = JSONObject(body).optJSONObject("fields") ?: continue
+                val ts = readLong(fields, "updatedAt", 0L)
+                if (ts > newestUpdatedAt) {
+                    newestUpdatedAt = ts
+                    newestFields = fields
+                }
+            } catch (_: Exception) {
+                // Offline or timeout — ignore safely
+            }
+        }
+
+        if (newestFields == null) {
+            return CloudSyncResult(
+                updatedSettings = null,
+                remoteUpdatedAt = lastAppliedCentralAt,
+                statusText = if (anyReachable) "متصل بالقاعدة المركزية — لا توجد بيانات رسمية جديدة" else "لا يوجد اتصال بالأنترنت حالياً",
+                isConnected = anyReachable
+            )
+        }
+
+        val officialZakat = readString(newestFields, "officialZakatFitrDzd", "")
+        val applyHijri = readBoolean(newestFields, "applyHijriOffsetToMosques", false)
+        val officialHijri = readInt(newestFields, "officialHijriOffset", current.hijriDayOffset).coerceIn(-2, 2)
+        val dirName = readString(newestFields, "directorateName", "")
+        val officialAnn = readString(newestFields, "officialAnnouncement", "")
+        val ramadanBanner = readString(newestFields, "ramadanOfficialBanner", "")
+
+        val merged = current.copy(
+            centralLastSyncedAt = newestUpdatedAt,
+            centralDirectorateName = dirName,
+            centralOfficialAnnouncement = officialAnn,
+            centralRamadanBanner = ramadanBanner,
+            zakatFitrAmountDzd = if (officialZakat.isNotBlank()) officialZakat else current.zakatFitrAmountDzd,
+            hijriDayOffset = if (applyHijri) officialHijri else current.hijriDayOffset
+        )
+
+        return CloudSyncResult(
+            updatedSettings = merged,
+            remoteUpdatedAt = newestUpdatedAt,
+            statusText = "تمت مزامنة التوجيهات الرسمية من ${dirName.ifBlank { "القاعدة المركزية" }}",
+            isConnected = true
+        )
     }
 
     private fun readString(fields: JSONObject, key: String, fallback: String): String {
