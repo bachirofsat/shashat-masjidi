@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الإمام عن بُعد — شاشة مسجدي</title>
+  <style>
+    :root {
+      --bg: #041d12;
+      --card: #082e1d;
+      --card2: #0c3d26;
+      --gold: #d4af37;
+      --gold-bright: #f7df87;
+      --ivory: #f8f4e3;
+      --muted: #b8cfb9;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0b462b 0%, var(--bg) 75%);
+      color: var(--ivory);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #06341e, #0f5132);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    }
+    .header h1 { margin: 0 0 6px; color: var(--gold-bright); font-size: 1.55rem; }
+    .header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      color: var(--gold-bright);
+      font-size: 1.1rem;
+      border-bottom: 1px solid rgba(212,175,55,0.28);
+      padding-bottom: 6px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .row, .row3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--gold-bright); margin: 8px 0 4px; font-weight: 700; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.2px solid rgba(212, 175, 55, 0.45);
+      background: #041910;
+      color: #fff;
+      font-size: 0.96rem;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-bright)); color: #052214; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--gold); color: var(--gold-bright); }
+    .btn-danger { background: #7f1d1d; color: #fff; }
+    .status {
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .status.ok { display: block; background: rgba(22, 101, 52, 0.7); border: 1px solid var(--ok); color: #dcfce7; }
+    .status.err { display: block; background: rgba(127, 29, 29, 0.7); border: 1px solid var(--err); color: #fee2e2; }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      background: #041910;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212,175,55,0.35);
+    }
+    .toggle-row input { width: auto; transform: scale(1.3); }
+    .footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🕌 لوحة تحكم الإمام عن بُعد — شاشة مسجدي</h1>
+      <p>عدّل إعلانات المسجد والمواقيت ورمضان وواتساب من جوالك، فتتحدث شاشة تلفاز المسجد تلقائياً خلال ثوانٍ</p>
+    </div>
+
+    <!-- Sign-in Card -->
+    <div id="authCard" class="card">
+      <h2>🔐 دخول الإمام بحساب Google / Gmail</h2>
+      <p style="font-size:0.9rem;color:var(--muted);margin-top:0">
+        سجّل الدخول بحسابك في Gmail لربط شاشة مسجدك والتحكم فيها بأمان (لا يستطيع أحد غيرك تعديل إعدادات مسجدك بعد الربط).
+      </p>
+      <button id="btnGoogleLogin" class="btn btn-gold">تسجيل الدخول بحساب Google (Gmail)</button>
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- Signed-in Dashboard -->
+    <div id="dashboard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <span class="badge" id="imamAccountBadge">الحساب: ...</span>
+          </div>
+          <button id="btnLogout" class="btn btn-outline" style="width:auto;margin:0;padding:7px 14px;font-size:0.85rem;">تسجيل الخروج</button>
+        </div>
+
+        <label for="mosqueCodeInput">رمز ربط شاشة تلفاز المسجد (يظهر في شاشة التلفاز مثال: MSJ-482910)</label>
+        <div class="row">
+          <input id="mosqueCodeInput" placeholder="MSJ-XXXXXX" style="direction:ltr;text-align:center;font-weight:800;letter-spacing:2px;" />
+          <button id="btnLoadMosque" class="btn btn-outline" style="margin-top:0;">🔗 ربط / تحميل بيانات الشاشة</button>
+        </div>
+        <div id="myMosquesRow" style="margin-top:8px;font-size:0.85rem;color:var(--muted);"></div>
+        <div id="linkStatus" class="status"></div>
+      </div>
+
+      <form id="settingsForm" class="hidden">
+        <div class="card">
+          <h2>🕌 هوية المسجد والموقع</h2>
+          <label>اسم المسجد</label>
+          <input id="mosqueName" required maxlength="120" />
+          <label>العنوان</label>
+          <input id="mosqueAddress" maxlength="180" />
+          <div class="row">
+            <div><label>الولاية</label><input id="wilayaName" maxlength="60" /></div>
+            <div><label>البلدية</label><input id="communeName" maxlength="80" /></div>
+          </div>
+          <div class="row">
+            <div><label>خط العرض (Latitude)</label><input id="latitude" type="number" step="0.0001" /></div>
+            <div><label>خط الطول (Longitude)</label><input id="longitude" type="number" step="0.0001" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📢 إعلانات الشريط السفلي وواتساب وحمائم المسجد</h2>
+          <label>إعلانات المسجد (تظهر في الشريط المتحرك أسفل شاشة التلفاز)</label>
+          <textarea id="announcements" maxlength="1000"></textarea>
+          <label>رابط قناة أو مجموعة المسجد على واتساب (يولّد QR تلقائياً في الشاشة)</label>
+          <input id="whatsappChannelUrl" placeholder="https://whatsapp.com/channel/..." style="direction:ltr;" maxlength="300" />
+          <label>رقم واتساب الإمام أو لجنة المسجد (مثال: 0696380965)</label>
+          <input id="imamWhatsappPhone" placeholder="06XXXXXXXX" style="direction:ltr;" maxlength="30" />
+          <label>🌟 لوحة شرف «فرسان القرآن وحمائم المسجد» (افصل الأسماء بفاصلة)</label>
+          <textarea id="honorRollNames" maxlength="500" placeholder="محمد أمين، ياسين بن علي، عائشة..."></textarea>
+        </div>
+
+        <div class="card">
+          <h2>🏆 مسابقة المسجد اليومية (سؤال الإمام)</h2>
+          <label>سؤال اليوم</label>
+          <textarea id="mosqueQuizQuestion" maxlength="400" placeholder="اكتب سؤال اليوم ليظهر على شاشة المسجد مع QR للإجابة عبر واتساب..."></textarea>
+          <label>ملاحظة أو جائزة المسابقة</label>
+          <input id="mosqueQuizHint" maxlength="200" />
+        </div>
+
+        <div class="card">
+          <h2>🌙 الوضع الرمضاني والتراويح وزكاة الفطر</h2>
+          <div class="toggle-row">
+            <input type="checkbox" id="ramadanModePreview" />
+            <label for="ramadanModePreview" style="margin:0;">إظهار شريط الوضع الرمضاني الآن (يعمل تلقائياً طيلة شهر رمضان)</label>
+          </div>
+          <div class="row">
+            <div><label>إمام التراويح الليلة</label><input id="taraweehImamName" maxlength="100" /></div>
+            <div><label>ورد التراويح (مثال: الحزب 1 و 2 — البقرة)</label><input id="taraweehWirdLabel" maxlength="160" /></div>
+          </div>
+          <div class="row3">
+            <div><label>صفحة الورد في مصحف ورش (1-604)</label><input id="taraweehStartPage" type="number" min="1" max="604" /></div>
+            <div><label>قيمة زكاة الفطر الرسمية</label><input id="zakatFitrAmountDzd" maxlength="40" /></div>
+            <div><label>وقت التهجد (العشر الأواخر)</label><input id="tahajjudTimeText" maxlength="20" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>⏰ تعديل المواقيت بالدقائق ومدة الإقامة</h2>
+          <div class="row3">
+            <div><label>تعديل الفجر (د)</label><input id="fajrOffset" type="number" min="-30" max="30" /></div>
+            <div><label>تعديل الشروق (د)</label><input id="sunriseOffset" type="number" min="-30" max="30" /></div>
+            <div><label>تعديل الظهر (د)</label><input id="dhuhrOffset" type="number" min="-30" max="30" /></div>
+            <div><label>تعديل العصر (د)</label><input id="asrOffset" type="number" min="-30" max="30" /></div>
+            <div><label>تعديل المغرب (د)</label><input id="maghribOffset" type="number" min="-30" max="30" /></div>
+            <div><label>تعديل العشاء (د)</label><input id="ishaOffset" type="number" min="-30" max="30" /></div>
+          </div>
+          <div class="row3">
+            <div><label>إقامة الفجر (د)</label><input id="fajrIqama" type="number" min="1" max="60" /></div>
+            <div><label>إقامة الظهر (د)</label><input id="dhuhrIqama" type="number" min="1" max="60" /></div>
+            <div><label>إقامة العصر (د)</label><input id="asrIqama" type="number" min="1" max="60" /></div>
+            <div><label>إقامة المغرب (د)</label><input id="maghribIqama" type="number" min="1" max="60" /></div>
+            <div><label>إقامة العشاء (د)</label><input id="ishaIqama" type="number" min="1" max="60" /></div>
+            <div><label>شاشة الصمت (د)</label><input id="prayerSilenceMinutes" type="number" min="1" max="45" /></div>
+          </div>
+          <label>تعديل التاريخ الهجري بالأيام (-2 إلى +2)</label>
+          <input id="hijriDayOffset" type="number" min="-2" max="2" />
+        </div>
+
+        <button type="submit" id="btnSave" class="btn btn-gold">💾 حفظ وإرسال التعديلات فوراً لشاشة تلفاز المسجد</button>
+        <div id="saveStatus" class="status"></div>
+      </form>
+    </div>
+
+    <div class="footer">
+      تطبيق شاشة مسجدي — مجاني 100% في سبيل الله (صدقة جارية على والدي رحمه الله)<br />
+      تصميم: حميدي البشير • للتواصل: 0696380965
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZ3FM2ZDbCcvGg1OJsf4Waf4lxVsfrLYE",
+      authDomain: "level-habitat-pxnr0.firebaseapp.com",
+      projectId: "level-habitat-pxnr0",
+      storageBucket: "level-habitat-pxnr0.firebasestorage.app",
+      messagingSenderId: "697359054250",
+      appId: "1:697359054250:web:7014243a287fa8b86267d3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, "shashat-masjidi-db");
+    const provider = new GoogleAuthProvider();
+
+    const $ = (id) => document.getElementById(id);
+    let currentUser = null;
+    let activeMosqueCode = "";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialCode = (urlParams.get("mosque") || "").trim().toUpperCase();
+    if (initialCode) $("mosqueCodeInput").value = initialCode;
+
+    function showStatus(elId, msg, isErr = false) {
+      const el = $(elId);
+      el.textContent = msg;
+      el.className = "status " + (isErr ? "err" : "ok");
+    }
+
+    function fillForm(data) {
+      $("mosqueName").value = data.mosqueName ?? "مسجد الرحمن";
+      $("mosqueAddress").value = data.mosqueAddress ?? "الجزائر العاصمة";
+      $("wilayaName").value = data.wilayaName ?? "الجزائر";
+      $("communeName").value = data.communeName ?? "المحمدية";
+      $("latitude").value = data.latitude ?? 36.7358;
+      $("longitude").value = data.longitude ?? 3.1369;
+      $("announcements").value = data.announcements ?? "مرحباً بكم في بيت الله — يرجى إغلاق الهواتف وتسوية الصفوف";
+      $("whatsappChannelUrl").value = data.whatsappChannelUrl ?? "";
+      $("imamWhatsappPhone").value = data.imamWhatsappPhone ?? "";
+      $("honorRollNames").value = data.honorRollNames ?? "";
+      $("mosqueQuizQuestion").value = data.mosqueQuizQuestion ?? "";
+      $("mosqueQuizHint").value = data.mosqueQuizHint ?? "التكريم ليلة القدر المباركة بإذن الله";
+      $("ramadanModePreview").checked = Boolean(data.ramadanModePreview);
+      $("taraweehImamName").value = data.taraweehImamName ?? "";
+      $("taraweehWirdLabel").value = data.taraweehWirdLabel ?? "الحزب 1 و 2 — سورة البقرة";
+      $("taraweehStartPage").value = data.taraweehStartPage ?? 2;
+      $("zakatFitrAmountDzd").value = data.zakatFitrAmountDzd ?? "150 دج";
+      $("tahajjudTimeText").value = data.tahajjudTimeText ?? "02:30";
+      $("fajrOffset").value = data.fajrOffset ?? 0;
+      $("sunriseOffset").value = data.sunriseOffset ?? 0;
+      $("dhuhrOffset").value = data.dhuhrOffset ?? 0;
+      $("asrOffset").value = data.asrOffset ?? 0;
+      $("maghribOffset").value = data.maghribOffset ?? 0;
+      $("ishaOffset").value = data.ishaOffset ?? 0;
+      $("fajrIqama").value = data.fajrIqama ?? 20;
+      $("dhuhrIqama").value = data.dhuhrIqama ?? 15;
+      $("asrIqama").value = data.asrIqama ?? 15;
+      $("maghribIqama").value = data.maghribIqama ?? 10;
+      $("ishaIqama").value = data.ishaIqama ?? 15;
+      $("prayerSilenceMinutes").value = data.prayerSilenceMinutes ?? 12;
+      $("hijriDayOffset").value = data.hijriDayOffset ?? 0;
+    }
+
+    async function loadMyMosques() {
+      if (!currentUser) return;
+      try {
+        const q = query(collection(db, "mosques"), where("ownerUid", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const chips = [];
+          snap.forEach((d) => {
+            chips.push(`<button type="button" class="badge" style="cursor:pointer;margin:2px;" data-code="${d.id}">🕌 ${d.data().mosqueName || d.id} (${d.id})</button>`);
+          });
+          $("myMosquesRow").innerHTML = "مساجدك المرتبطة بحسابك: " + chips.join(" ");
+          $("myMosquesRow").querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              $("mosqueCodeInput").value = btn.dataset.code;
+              loadMosqueByCode(btn.dataset.code);
+            });
+          });
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    async function loadMosqueByCode(rawCode) {
+      const code = (rawCode || "").trim().toUpperCase();
+      if (!/^MSJ-[A-Z0-9]{6,12}$/.test(code)) {
+        showStatus("linkStatus", "يرجى إدخال رمز ربط صحيح يبدأ بـ MSJ- مثل MSJ-482910", true);
+        return;
+      }
+      activeMosqueCode = code;
+      $("mosqueCodeInput").value = code;
+      try {
+        const ref = doc(db, "mosques", code);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.ownerUid && data.ownerUid !== currentUser.uid) {
+            showStatus("linkStatus", "هذا المسجد مرتبط مسبقاً بحساب إمام آخر ولا يمكن تعديله من هذا الحساب.", true);
+            $("settingsForm").classList.add("hidden");
+            return;
+          }
+          fillForm(data);
+          $("settingsForm").classList.remove("hidden");
+          showStatus("linkStatus", `✅ تم تحميل إعدادات «${data.mosqueName}» (${code}) — يمكنك التعديل والحفظ الآن.`);
+        } else {
+          fillForm({});
+          $("settingsForm").classList.remove("hidden");
+          showStatus("linkStatus", `🆕 رمز شاشة جديد (${code}) — اضبط البيانات واضغط «حفظ» لربط الشاشة بحسابك لأول مرة.`);
+        }
+      } catch (err) {
+        showStatus("linkStatus", "تعذر الاتصال بقاعدة البيانات: " + err.message, true);
+      }
+    }
+
+    $("btnGoogleLogin").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        showStatus("authStatus", "تعذر تسجيل الدخول: " + err.message, true);
+      }
+    });
+
+    $("btnLogout").addEventListener("click", () => signOut(auth));
+    $("btnLoadMosque").addEventListener("click", () => loadMosqueByCode($("mosqueCodeInput").value));
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        $("authCard").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        $("imamAccountBadge").textContent = "حساب الإمام: " + (user.email || user.displayName || "متصل");
+        await loadMyMosques();
+        if ($("mosqueCodeInput").value.trim()) {
+          await loadMosqueByCode($("mosqueCodeInput").value);
+        }
+      } else {
+        $("authCard").classList.remove("hidden");
+        $("dashboard").classList.add("hidden");
+      }
+    });
+
+    $("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !activeMosqueCode) return;
+      const clampInt = (v, min, max, fb) => {
+        const n = parseInt(v, 10);
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fb;
+      };
+      const clampNum = (v, min, max, fb) => {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fb;
+      };
+
+      const payload = {
+        ownerUid: currentUser.uid,
+        updatedAt: Date.now(),
+        mosqueName: ($("mosqueName").value.trim() || "مسجد الرحمن").slice(0, 120),
+        mosqueAddress: $("mosqueAddress").value.trim().slice(0, 180),
+        wilayaName: $("wilayaName").value.trim().slice(0, 60),
+        communeName: $("communeName").value.trim().slice(0, 80),
+        latitude: clampNum($("latitude").value, -90, 90, 36.7358),
+        longitude: clampNum($("longitude").value, -180, 180, 3.1369),
+        fajrOffset: clampInt($("fajrOffset").value, -30, 30, 0),
+        sunriseOffset: clampInt($("sunriseOffset").value, -30, 30, 0),
+        dhuhrOffset: clampInt($("dhuhrOffset").value, -30, 30, 0),
+        asrOffset: clampInt($("asrOffset").value, -30, 30, 0),
+        maghribOffset: clampInt($("maghribOffset").value, -30, 30, 0),
+        ishaOffset: clampInt($("ishaOffset").value, -30, 30, 0),
+        fajrIqama: clampInt($("fajrIqama").value, 1, 60, 20),
+        dhuhrIqama: clampInt($("dhuhrIqama").value, 1, 60, 15),
+        asrIqama: clampInt($("asrIqama").value, 1, 60, 15),
+        maghribIqama: clampInt($("maghribIqama").value, 1, 60, 10),
+        ishaIqama: clampInt($("ishaIqama").value, 1, 60, 15),
+        prayerSilenceMinutes: clampInt($("prayerSilenceMinutes").value, 1, 45, 12),
+        hijriDayOffset: clampInt($("hijriDayOffset").value, -2, 2, 0),
+        announcements: $("announcements").value.trim().slice(0, 1000),
+        whatsappChannelUrl: $("whatsappChannelUrl").value.trim().slice(0, 300),
+        imamWhatsappPhone: $("imamWhatsappPhone").value.trim().slice(0, 30),
+        honorRollNames: $("honorRollNames").value.trim().slice(0, 500),
+        mosqueQuizQuestion: $("mosqueQuizQuestion").value.trim().slice(0, 400),
+        mosqueQuizHint: $("mosqueQuizHint").value.trim().slice(0, 200),
+        ramadanModePreview: Boolean($("ramadanModePreview").checked),
+        taraweehImamName: $("taraweehImamName").value.trim().slice(0, 100),
+        taraweehWirdLabel: $("taraweehWirdLabel").value.trim().slice(0, 160),
+        taraweehStartPage: clampInt($("taraweehStartPage").value, 1, 604, 2),
+        zakatFitrAmountDzd: $("zakatFitrAmountDzd").value.trim().slice(0, 40),
+        tahajjudTimeText: $("tahajjudTimeText").value.trim().slice(0, 20)
+      };
+
+      try {
+        await setDoc(doc(db, "mosques", activeMosqueCode), payload);
+        showStatus("saveStatus", "✅ تم الحفظ بنجاح! ستتحدث شاشة تلفاز المسجد تلقائياً خلال ثوانٍ.");
+        await loadMyMosques();
+      } catch (err) {
+        showStatus("saveStatus", "تعذر الحفظ: " + err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

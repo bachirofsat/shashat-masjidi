@@ -1,5 +1,6 @@
 package dz.masjidi.screen.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -274,6 +276,8 @@ fun SettingsScreen(
     onOpenDoorPoster: () -> Unit,
     appVersionLabel: String,
     onCheckUpdateNow: () -> Unit,
+    onOpenImamRemotePortal: () -> Unit,
+    onSyncCloudNow: () -> Unit,
     onChangePin: (String) -> Unit,
     onOpenPrintableQr: () -> Unit,
     onTestAdhanRegular: () -> Unit,
@@ -1039,6 +1043,126 @@ fun SettingsScreen(
                 }
 
                 SettingsTab.RAMADAN -> {
+                    item { SectionHeader("📱 التحكم الكامل بشاشة المسجد من جوال الإمام (حساب Google / Gmail)") }
+                    item {
+                        val syncCode = settings.cloudSyncCode.ifBlank { "MSJ-000000" }
+                        val portalUrl = CloudSyncManager.buildImamPortalUrl(syncCode)
+                        val portalQr = remember(portalUrl) {
+                            QrGenerator.generateQrBitmap(portalUrl, sizePx = 280)
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xCC0A3A22))
+                                .border(1.8.dp, palette.goldBright, RoundedCornerShape(16.dp))
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "رمز ربط هذه الشاشة: $syncCode",
+                                    color = palette.goldBright,
+                                    fontFamily = fonts.numeric,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 20.sp
+                                )
+                                Text(
+                                    text = "1) امسح رمز QR بجوال الإمام (أو اضغط فتح اللوحة أدناه)\n2) سجّل الدخول بحسابك Google / Gmail\n3) عدّل الإعلانات والمواقيت ورمضان وواتساب من جوالك فتتحدث شاشة التلفاز تلقائياً خلال ثوانٍ!",
+                                    color = palette.ivory,
+                                    fontFamily = fonts.body,
+                                    fontSize = 12.sp,
+                                    lineHeight = 19.sp
+                                )
+                                ToggleCard(
+                                    label = "تفعيل المزامنة السحابية التلقائية (كل 15 ثانية)",
+                                    checked = settings.cloudSyncEnabled,
+                                    onToggle = { onUpdate(settings.copy(cloudSyncEnabled = !settings.cloudSyncEnabled)) },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TvActionCard(
+                                        onClick = onOpenImamRemotePortal,
+                                        containerColor = Color(0xFFD4AF37),
+                                        modifier = Modifier.weight(1.2f)
+                                    ) {
+                                        Text(
+                                            text = "📱 فتح لوحة تحكم الإمام (Gmail)",
+                                            color = Color(0xFF062516),
+                                            fontFamily = fonts.body,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 12.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                    TvActionCard(
+                                        onClick = onSyncCloudNow,
+                                        containerColor = palette.cardActiveBg,
+                                        modifier = Modifier.weight(0.9f)
+                                    ) {
+                                        Text(
+                                            text = "🔄 مزامنة الآن",
+                                            color = palette.goldBright,
+                                            fontFamily = fonts.body,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                    TvActionCard(
+                                        onClick = {
+                                            onUpdate(
+                                                settings.copy(
+                                                    cloudSyncCode = CloudSyncManager.generateMosqueSyncCode(),
+                                                    cloudLastSyncedAt = 0L
+                                                )
+                                            )
+                                        },
+                                        containerColor = Color(0x66000000),
+                                        modifier = Modifier.weight(0.9f)
+                                    ) {
+                                        Text(
+                                            text = "🔑 رمز جديد",
+                                            color = palette.ivory,
+                                            fontFamily = fonts.body,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                            if (portalQr != null) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.White)
+                                        .padding(8.dp)
+                                ) {
+                                    Image(
+                                        bitmap = portalQr.asImageBitmap(),
+                                        contentDescription = "QR ربط جوال الإمام",
+                                        modifier = Modifier.size(126.dp)
+                                    )
+                                    Text(
+                                        text = "امسح بجوال الإمام\nللتحكم في الشاشة",
+                                        color = Color(0xFF0A3D22),
+                                        fontFamily = fonts.body,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 10.sp,
+                                        textAlign = TextAlign.Center,
+                                        lineHeight = 13.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     item { SectionHeader("حمائم المسجد والربط الذكي عبر واتساب (مجاني 100%)") }
                     item {
                         SettingsTextField(

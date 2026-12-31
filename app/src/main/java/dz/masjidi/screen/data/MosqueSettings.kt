@@ -113,7 +113,12 @@ data class MosqueSettings(
     val taraweehWirdLabel: String = "الحزب 1 و 2 — سورة البقرة",
     val taraweehStartPage: Int = 2,
     val zakatFitrAmountDzd: String = "150 دج",
-    val tahajjudTimeText: String = "02:30"
+    val tahajjudTimeText: String = "02:30",
+
+    // Imam Cloud Remote Control (v1.5)
+    val cloudSyncEnabled: Boolean = true,
+    val cloudSyncCode: String = "",
+    val cloudLastSyncedAt: Long = 0L
 ) {
     fun prayerOffsets(): PrayerOffsets = PrayerOffsets(
         fajr = fajrOffset,
@@ -201,6 +206,9 @@ data class MosqueSettings(
         obj.put("taraweehStartPage", taraweehStartPage)
         obj.put("zakatFitrAmountDzd", zakatFitrAmountDzd)
         obj.put("tahajjudTimeText", tahajjudTimeText)
+        obj.put("cloudSyncEnabled", cloudSyncEnabled)
+        obj.put("cloudSyncCode", cloudSyncCode)
+        obj.put("cloudLastSyncedAt", cloudLastSyncedAt)
         return obj.toString(2)
     }
 
@@ -210,7 +218,7 @@ data class MosqueSettings(
         const val DEFAULT_LANDING_PAGE_URL =
             "https://bachirofsat.github.io/shashat-masjidi/"
         const val DOWNLOADER_CODE = "6549653"
-        const val APP_VERSION_LABEL = "v1.4"
+        const val APP_VERSION_LABEL = "v1.5"
         const val APP_SIZE_LABEL = "16.3 MB"
 
         fun fromJson(jsonStr: String): MosqueSettings {
@@ -285,7 +293,10 @@ data class MosqueSettings(
                 taraweehWirdLabel = obj.optString("taraweehWirdLabel", d.taraweehWirdLabel),
                 taraweehStartPage = obj.optInt("taraweehStartPage", d.taraweehStartPage).coerceIn(1, 604),
                 zakatFitrAmountDzd = obj.optString("zakatFitrAmountDzd", d.zakatFitrAmountDzd),
-                tahajjudTimeText = obj.optString("tahajjudTimeText", d.tahajjudTimeText)
+                tahajjudTimeText = obj.optString("tahajjudTimeText", d.tahajjudTimeText),
+                cloudSyncEnabled = obj.optBoolean("cloudSyncEnabled", d.cloudSyncEnabled),
+                cloudSyncCode = obj.optString("cloudSyncCode", d.cloudSyncCode),
+                cloudLastSyncedAt = obj.optLong("cloudLastSyncedAt", d.cloudLastSyncedAt)
             )
         }
     }

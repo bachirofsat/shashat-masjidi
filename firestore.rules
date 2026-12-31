@@ -1,0 +1,237 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure for
+// Shashat Masjidi (database: shashat-masjidi-db):
+//
+// Collection: mosques
+// Document ID: ^MSJ-[A-Z0-9]{6,12}$
+// Description: Strictly non-PII public mosque display configuration
+//              controlled by an authenticated Imam (Google Sign-In).
+//              Mosque TV Boxes (without Google Play Services) fetch
+//              their exact paired mosque document by ID via REST API.
+//
+// Fields (all 33 required; no extraneous fields permitted):
+//   - ownerUid: string (1..128 chars, immutable; must equal request.auth.uid on create)
+//   - updatedAt: int (> 0) - last update timestamp in epoch milliseconds
+//   - mosqueName: string (1..120 chars) - display name of the mosque
+//   - mosqueAddress: string (0..180 chars) - public mosque address
+//   - wilayaName: string (0..60 chars) - Algerian wilaya name
+//   - communeName: string (0..80 chars) - Algerian commune name
+//   - latitude: number (-90..90) - mosque geographic latitude
+//   - longitude: number (-180..180) - mosque geographic longitude
+//   - fajrOffset: int (-30..30) - Fajr time adjustment in minutes
+//   - sunriseOffset: int (-30..30) - Sunrise time adjustment in minutes
+//   - dhuhrOffset: int (-30..30) - Dhuhr time adjustment in minutes
+//   - asrOffset: int (-30..30) - Asr time adjustment in minutes
+//   - maghribOffset: int (-30..30) - Maghrib time adjustment in minutes
+//   - ishaOffset: int (-30..30) - Isha time adjustment in minutes
+//   - fajrIqama: int (1..60) - Fajr Iqama delay in minutes
+//   - dhuhrIqama: int (1..60) - Dhuhr Iqama delay in minutes
+//   - asrIqama: int (1..60) - Asr Iqama delay in minutes
+//   - maghribIqama: int (1..60) - Maghrib Iqama delay in minutes
+//   - ishaIqama: int (1..60) - Isha Iqama delay in minutes
+//   - prayerSilenceMinutes: int (1..45) - black screen duration after Iqama
+//   - hijriDayOffset: int (-2..2) - Hijri calendar day adjustment
+//   - announcements: string (0..1000 chars) - mosque ticker announcements
+//   - whatsappChannelUrl: string (0..300 chars, empty or http(s)://) - public WhatsApp channel URL
+//   - imamWhatsappPhone: string (0..30 chars) - public mosque WhatsApp contact number
+//   - honorRollNames: string (0..500 chars) - Quran/mosque honor roll display text
+//   - mosqueQuizQuestion: string (0..400 chars) - Ramadan mosque quiz question
+//   - mosqueQuizHint: string (0..200 chars) - Ramadan mosque quiz hint
+//   - ramadanModePreview: bool - toggle Ramadan display mode preview
+//   - taraweehImamName: string (0..100 chars) - Taraweeh Imam display name
+//   - taraweehWirdLabel: string (0..160 chars) - Taraweeh Quran wird label
+//   - taraweehStartPage: int (1..604) - Mushaf starting page for Taraweeh
+//   - zakatFitrAmountDzd: string (0..40 chars) - Zakat Al-Fitr amount text
+//   - tahajjudTimeText: string (0..20 chars) - Tahajjud time display text
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the existing document
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Verify ownerUid matches the authenticated user on create
+    function ownerUidMatchesAuth() {
+      return request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Ensure ownerUid is immutable on update
+    function ownerUidNotModified() {
+      return request.resource.data.ownerUid == resource.data.ownerUid &&
+             !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerUid']);
+    }
+
+    // Validate mosque document ID format
+    function isValidMosqueId(mosqueId) {
+      return mosqueId is string && mosqueId.matches('^MSJ-[A-Z0-9]{6,12}$');
+    }
+
+    // Validate string type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional URL (empty string or http/https URL within max length)
+    function isValidOptionalUrl(val, maxLen) {
+      return val is string &&
+             val.size() <= maxLen &&
+             (val == '' || val.matches('^https?://.*'));
+    }
+
+    // Validate integer type and inclusive range
+    function isValidIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // Validate number (int or float) type and inclusive range
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function mosqueAllowedFields() {
+      return [
+        'ownerUid',
+        'updatedAt',
+        'mosqueName',
+        'mosqueAddress',
+        'wilayaName',
+        'communeName',
+        'latitude',
+        'longitude',
+        'fajrOffset',
+        'sunriseOffset',
+        'dhuhrOffset',
+        'asrOffset',
+        'maghribOffset',
+        'ishaOffset',
+        'fajrIqama',
+        'dhuhrIqama',
+        'asrIqama',
+        'maghribIqama',
+        'ishaIqama',
+        'prayerSilenceMinutes',
+        'hijriDayOffset',
+        'announcements',
+        'whatsappChannelUrl',
+        'imamWhatsappPhone',
+        'honorRollNames',
+        'mosqueQuizQuestion',
+        'mosqueQuizHint',
+        'ramadanModePreview',
+        'taraweehImamName',
+        'taraweehWirdLabel',
+        'taraweehStartPage',
+        'zakatFitrAmountDzd',
+        'tahajjudTimeText'
+      ];
+    }
+
+    function isValidMosqueIdentityAndLocation(data) {
+      return isValidString(data.ownerUid, 1, 128) &&
+             data.updatedAt is int && data.updatedAt > 0 &&
+             isValidString(data.mosqueName, 1, 120) &&
+             isValidString(data.mosqueAddress, 0, 180) &&
+             isValidString(data.wilayaName, 0, 60) &&
+             isValidString(data.communeName, 0, 80) &&
+             isValidNumberRange(data.latitude, -90, 90) &&
+             isValidNumberRange(data.longitude, -180, 180);
+    }
+
+    function isValidMosquePrayerSettings(data) {
+      return isValidIntRange(data.fajrOffset, -30, 30) &&
+             isValidIntRange(data.sunriseOffset, -30, 30) &&
+             isValidIntRange(data.dhuhrOffset, -30, 30) &&
+             isValidIntRange(data.asrOffset, -30, 30) &&
+             isValidIntRange(data.maghribOffset, -30, 30) &&
+             isValidIntRange(data.ishaOffset, -30, 30) &&
+             isValidIntRange(data.fajrIqama, 1, 60) &&
+             isValidIntRange(data.dhuhrIqama, 1, 60) &&
+             isValidIntRange(data.asrIqama, 1, 60) &&
+             isValidIntRange(data.maghribIqama, 1, 60) &&
+             isValidIntRange(data.ishaIqama, 1, 60) &&
+             isValidIntRange(data.prayerSilenceMinutes, 1, 45) &&
+             isValidIntRange(data.hijriDayOffset, -2, 2);
+    }
+
+    function isValidMosqueDisplayAndRamadan(data) {
+      return isValidString(data.announcements, 0, 1000) &&
+             isValidOptionalUrl(data.whatsappChannelUrl, 300) &&
+             isValidString(data.imamWhatsappPhone, 0, 30) &&
+             isValidString(data.honorRollNames, 0, 500) &&
+             isValidString(data.mosqueQuizQuestion, 0, 400) &&
+             isValidString(data.mosqueQuizHint, 0, 200) &&
+             data.ramadanModePreview is bool &&
+             isValidString(data.taraweehImamName, 0, 100) &&
+             isValidString(data.taraweehWirdLabel, 0, 160) &&
+             isValidIntRange(data.taraweehStartPage, 1, 604) &&
+             isValidString(data.zakatFitrAmountDzd, 0, 40) &&
+             isValidString(data.tahajjudTimeText, 0, 20);
+    }
+
+    function isValidMosque(data) {
+      return data.keys().hasOnly(mosqueAllowedFields()) &&
+             data.keys().hasAll(mosqueAllowedFields()) &&
+             isValidMosqueIdentityAndLocation(data) &&
+             isValidMosquePrayerSettings(data) &&
+             isValidMosqueDisplayAndRamadan(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /mosques/{mosqueId} {
+      // TV Boxes without Google Play Services fetch their exact paired mosque by ID.
+      // Documents contain only non-PII public mosque display configuration.
+      allow get: if isValidMosqueId(mosqueId);
+
+      // Only authenticated Imams may list their own paired mosques (prevents public enumeration).
+      allow list: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+
+      // Authenticated Imam creates a paired mosque document owned by themselves.
+      allow create: if isAuthenticated() &&
+                       isValidMosqueId(mosqueId) &&
+                       isValidMosque(request.resource.data) &&
+                       ownerUidMatchesAuth();
+
+      // Only the owning Imam may update; ownerUid is immutable and full schema is re-validated.
+      allow update: if isDocOwner() &&
+                       isValidMosqueId(mosqueId) &&
+                       isValidMosque(request.resource.data) &&
+                       ownerUidNotModified();
+
+      // Only the owning Imam may delete their mosque document.
+      allow delete: if isDocOwner() && isValidMosqueId(mosqueId);
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -139,14 +139,39 @@ private fun ShashatMasjidiApp(
     var updateDownloadPct by remember { mutableIntStateOf(0) }
     var updateStatusText by remember { mutableStateOf("") }
     var needsInstallPerm by remember { mutableStateOf(false) }
+    val cloudSyncManager = remember { CloudSyncManager() }
 
-    // One-time background GeoJSON -> SQLite import & cleanup of leftover update APKs
+    // One-time background GeoJSON -> SQLite import, sync code init & cleanup of leftover update APKs
     LaunchedEffect(Unit) {
+        if (settings.cloudSyncCode.isBlank()) {
+            val withCode = settings.copy(cloudSyncCode = CloudSyncManager.generateMosqueSyncCode())
+            settings = withCode
+            settingsRepo.save(withCode)
+        }
         withContext(Dispatchers.IO) {
             updateManager.cleanupOldUpdateFiles()
             if (!mosqueDb.isPopulated()) {
                 mosqueDb.ensureImported()
             }
+        }
+    }
+
+    // Live background sync from Imam's Phone Remote Control Portal (every 15 seconds; silent when offline)
+    LaunchedEffect(settings.cloudSyncEnabled, settings.cloudSyncCode) {
+        if (!settings.cloudSyncEnabled || settings.cloudSyncCode.isBlank()) return@LaunchedEffect
+        delay(3_000L)
+        while (true) {
+            val currentSnapshot = settings
+            val res = withContext(Dispatchers.IO) {
+                cloudSyncManager.fetchRemoteSettings(currentSnapshot, currentSnapshot.cloudLastSyncedAt)
+            }
+            if (res.updatedSettings != null) {
+                val synced = res.updatedSettings.copy(cloudLastSyncedAt = res.remoteUpdatedAt)
+                settings = synced
+                settingsRepo.save(synced)
+                statusMessage = res.statusText
+            }
+            delay(15_000L)
         }
     }
 
@@ -566,6 +591,24 @@ private fun ShashatMasjidiApp(
                                     statusMessage = res.reason
                                 }
                             }
+                        }
+                    },
+                    onOpenImamRemotePortal = {
+                        openExternalUrl(CloudSyncManager.buildImamPortalUrl(settings.cloudSyncCode))
+                    },
+                    onSyncCloudNow = {
+                        statusMessage = "جاري المزامنة مع لوحة جوال الإمام..."
+                        coroutineScope.launch {
+                            val currentSnapshot = settings
+                            val res = withContext(Dispatchers.IO) {
+                                cloudSyncManager.fetchRemoteSettings(currentSnapshot, 0L)
+                            }
+                            if (res.updatedSettings != null) {
+                                val synced = res.updatedSettings.copy(cloudLastSyncedAt = res.remoteUpdatedAt)
+                                settings = synced
+                                settingsRepo.save(synced)
+                            }
+                            statusMessage = res.statusText
                         }
                     },
                     onChangePin = { newPin ->

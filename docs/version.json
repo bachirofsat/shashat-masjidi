@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4.0",
+  "versionCode": 6,
+  "versionName": "1.5.0",
   "apkUrl": "https://bachirofsat.github.io/shashat-masjidi/shashat-masjidi.apk",
-  "releaseNotes": "إصدار رمضان وحمائم المسجد: مواظبة الصلوات وواتساب المسجد، مسابقة القرآن (ورش) والأسئلة الرمضانية، الوضع الرمضاني التلقائي، وإصلاح عرض نافذة التحديث على الهاتف.",
+  "releaseNotes": "الإصدار 1.5.0: التحكم الكامل بشاشة تلفاز المسجد عن بُعد من جوال الإمام بحساب Google / Gmail (إعلانات، مواقيت، رمضان، واتساب، وسؤال اليوم) مع مزامنة تلقائية كل 15 ثانية.",
   "mandatory": false
 }
