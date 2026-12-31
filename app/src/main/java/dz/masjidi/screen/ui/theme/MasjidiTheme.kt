@@ -105,7 +105,7 @@ fun ProvideMasjidiTheme(
         } else {
             FontFamily(
                 Font(R.font.qandusi_calligraphy, FontWeight.Bold),
-                Font(R.font.amiri_regular, FontWeight.Normal)
+                Font(R.font.qandusi_calligraphy, FontWeight.Normal)
             )
         }
         val numericFamily = FontFamily(
