@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>الخطة التدريبية لتطبيق شاشة مسجدي — مديرية الشؤون الدينية والأوقاف بالجلفة</title>
+<style>
+  @font-face {
+    font-family: 'Qandusi';
+    src: url('file:///home/antigravity/shashat-masjidi/app/src/main/res/font/qandusi_calligraphy.ttf') format('truetype');
+  }
+  @page {
+    size: A4 portrait;
+    margin: 7mm 10mm 7mm 10mm;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body {
+    margin: 0; padding: 0;
+    font-family: "Noto Naskh Arabic", "Amiri", "DejaVu Sans", "Segoe UI", Tahoma, sans-serif;
+    color: #13221a; background: #fff; font-size: 8.4pt; line-height: 1.42;
+  }
+  .page {
+    page-break-after: always;
+    min-height: 266mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child { page-break-after: auto; }
+  .header-banner {
+    background: linear-gradient(135deg, #06341e, #0d5130);
+    color: #f8f4e3;
+    border: 2px solid #c9a227;
+    border-radius: 10px;
+    padding: 7px 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .header-banner .rep { font-size: 11pt; color: #f7df87; font-weight: 700; }
+  .header-banner h1 {
+    font-family: 'Qandusi', serif;
+    font-size: 22pt;
+    margin: 2px 0 4px;
+    color: #ffffff;
+    font-weight: normal;
+  }
+  .header-banner .sub { font-size: 10.5pt; color: #d8eadf; }
+  .page-top {
+    display: flex; justify-content: space-between;
+    border-bottom: 2px solid #0b462b; padding-bottom: 4px; margin-bottom: 8px;
+    font-size: 9pt; color: #0b462b; font-weight: 700;
+  }
+  h2 {
+    font-size: 13pt; color: #fff;
+    background: #06341e; border-right: 5px solid #d4af37;
+    padding: 4px 10px; border-radius: 6px; margin: 5px 0 5px;
+  }
+  h3 { font-size: 11.2pt; color: #06341e; margin: 7px 0 4px; }
+  p { margin: 0 0 6px; text-align: justify; }
+  ul, ol { margin: 3px 0 7px; padding-right: 18px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0 8px; font-size: 8.4pt; }
+  th { background: #06341e; color: #f7df87; padding: 5px 7px; border: 1px solid #0b462b; text-align: right; }
+  td { padding: 3.5px 6px; border: 1px solid #c9dbd0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5faf7; }
+  .box {
+    background: #f4f9f6; border: 1px solid #bdd6c6; border-right: 4px solid #0b462b;
+    border-radius: 6px; padding: 7px 11px; margin-bottom: 7px;
+  }
+  .box-gold {
+    background: #fdfaf0; border: 1px solid #e6d18a; border-right: 4px solid #c9a227;
+    border-radius: 6px; padding: 7px 11px; margin-bottom: 7px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+  .footer {
+    margin-top: auto; border-top: 1px solid #c9a227; padding-top: 4px;
+    display: flex; justify-content: space-between; font-size: 8.6pt; color: #4b5e53;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <div class="header-banner">
+    <div class="rep">الجمهورية الجزائرية الديمقراطية الشعبية • وزارة الشؤون الدينية والأوقاف • مديرية ولاية الجلفة</div>
+    <h1>الخطة التدريبية لتطبيق «شاشة مسجدي»</h1>
+    <div class="sub">برنامج تكويني عملي للأئمة والمؤذنين ولجان المساجد وإطارات المديرية (نصف يوم تكويني — 3 ساعات تطبيقية)</div>
+  </div>
+
+  <h2>1. البطاقة التقنية للدورة التكوينية</h2>
+  <table>
+    <tr>
+      <th style="width:24%;">عنوان الدورة</th>
+      <td>التحكم الذكي في شاشات مواقيت الصلاة والتواصل المسجدي عبر تطبيق <strong>«شاشة مسجدي v1.5.0»</strong></td>
+    </tr>
+    <tr>
+      <th>الفئة المستهدفة</th>
+      <td>السادة الأئمة، المؤذنون، معلمو القرآن الكريم، أعضاء اللجان الدينية، والإطار التقني بمديرية الشؤون الدينية بالجلفة.</td>
+    </tr>
+    <tr>
+      <th>المدة المقترحة</th>
+      <td><strong>3 ساعات تطبيقية</strong> (نصف يوم تكويني من 09:00 إلى 12:00) — قابلة للتكرار على أفواج حسب دوائر الولاية.</td>
+    </tr>
+    <tr>
+      <th>الأهداف البيداغوجية</th>
+      <td>
+        1) إتقان تثبيت التطبيق على TV Box والهاتف في أقل من 5 دقائق.<br/>
+        2) ضبط موقع المسجد ومعايرة المواقيت بدقة وفق رزنامة مديرية الجلفة.<br/>
+        3) تفعيل <strong>التحكم عن بُعد من جوال الإمام (Gmail)</strong> وتأمين الشاشة برمز PIN وQR.<br/>
+        4) تشغيل ركن رمضان وحمائم المسجد وربطه بقناة واتساب المسجد.
+      </td>
+    </tr>
+    <tr>
+      <th>الوسائل اللوجستية</th>
+      <td>قاعة مجهزة بجهاز عرض (Data Show) + شاشة تلفاز مع TV Box واحد للتطبيق الحي + نقطة Wi-Fi + هواتف المتدربين.</td>
+    </tr>
+  </table>
+
+  <h2>2. البرنامج الزمني للورشات التطبيقية (3 ورشات متدرجة)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:16%;">التوقيت</th>
+        <th style="width:26%;">عنوان الورشة</th>
+        <th>المحاور العملية التطبيقية</th>
+        <th style="width:18%;">المخرج العملي</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>09:00 – 09:15</strong><br/>(15 د)</td>
+        <td>الافتتاح والتقديم العام</td>
+        <td>كلمة ممثل المديرية + عرض شرائح PowerPoint للتعريف بالمشروع، مرجعيته الوطنية، وخصائص النسخة v1.5.0.</td>
+        <td>استيعاب الرؤية العامة للمنظومة.</td>
+      </tr>
+      <tr>
+        <td><strong>09:15 – 10:00</strong><br/>(45 د)</td>
+        <td><strong>الورشة 1:</strong> التثبيت والضبط الأساسي</td>
+        <td>
+          • تثبيت التطبيق على TV Box عبر تطبيق <strong>Downloader</strong> بالكود <strong>6549653</strong>.<br/>
+          • تثبيت النسخة على هواتف المتدربين بمسح QR.<br/>
+          • اختيار المسجد من قاعدة <strong>8,012 مسجداً</strong> أو إدخال الإحداثيات يدوياً.<br/>
+          • مطابقة الدقائق ومدة الإقامة مع رزنامة الجلفة وتجربة الأذان وشاشة الصمت.
+        </td>
+        <td>تشغيل التطبيق جاهزاً ومضبوطاً على مسجد كل متدرب.</td>
+      </tr>
+      <tr>
+        <td><strong>10:00 – 10:15</strong><br/>(15 د)</td>
+        <td>استراحة قصيرة</td>
+        <td>تبادل الانطباعات ومعاينة ملصق QR لباب المسجد.</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><strong>10:15 – 11:15</strong><br/>(60 د)</td>
+        <td><strong>الورشة 2:</strong> التحكم من جوال الإمام + رمضان وحمائم المسجد</td>
+        <td>
+          • مسح QR الربط السحابي (<code>MSJ-XXXXXX</code>) من التلفاز بجوال الإمام.<br/>
+          • تسجيل الدخول بحساب <strong>Google / Gmail</strong> وتعديل الإعلانات من الجوال ومشاهدة التحديث الحي على التلفاز خلال 15 ثانية!<br/>
+          • إنشاء <strong>قناة واتساب للمسجد</strong> في دقيقتين وربطها بالتطبيق.<br/>
+          • ضبط ركن رمضان (ورد وإمام التراويح، زكاة الفطر، سؤال المسجد اليومي، ولوحة شرف فرسان القرآن).
+        </td>
+        <td>إمام متحكم بالكامل في شاشة مسجده من جواله.</td>
+      </tr>
+      <tr>
+        <td><strong>11:15 – 12:00</strong><br/>(45 د)</td>
+        <td><strong>الورشة 3:</strong> الأمان، الصيانة، والتقييم التطبيقي</td>
+        <td>
+          • تغيير رمز PIN الافتراضي (<code>1234</code>) وطباعة QR الإمام الدائم ومراجعة سجل الدخول.<br/>
+          • تصدير واستيراد نسخة احتياطية من الإعدادات (JSON).<br/>
+          • طريقة التحديث التلقائي المباشر (OTA) دون إعادة التثبيت يدوياً.<br/>
+          • <strong>تطبيق ختامي حر (15 د)</strong> + توزيع دليل الجيب المختصر.
+        </td>
+        <td>استقلالية كاملة للأئمة وجاهزية الميدان.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span>الخطة التدريبية — مشروع «شاشة مسجدي» (إعداد: حميدي البشير — 0696380965)</span>
+    <span>الصفحة 1 من 2</span>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <div class="page-top">
+    <span>الخطة التدريبية لتطبيق «شاشة مسجدي» — الدليل التطبيقي والتقييم</span>
+    <span>الصفحة 2 من 2</span>
+  </div>
+
+  <h2>3. بطاقة التكوين السريع للإمام (ورقة جيب تُسلّم لكل إمام متدرب)</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>أ) التثبيت على تلفاز المسجد (TV Box)</h3>
+      <ol>
+        <li>ثبّت تطبيق <strong>Downloader</strong> (البرتقالي) من المتجر على الـ TV Box.</li>
+        <li>اكتب الرقم <strong style="font-size:11.5pt;color:#06341e;">6549653</strong> واضغط <strong>Go</strong>.</li>
+        <li>انتظر التحميل واضغط <strong>تثبيت / Install</strong> (وفعّل السماح بالتثبيت من هذا المصدر أول مرة).</li>
+        <li>افتح التطبيق: سيشتغل وحده تلقائياً بعد كل انقطاع للكهرباء!</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h3>ب) أول دخول للإعدادات وتأمينها</h3>
+      <ol>
+        <li>اضغط بالريموت على <strong>الإعدادات</strong> (أو ضغطاً مطولاً على اسم المسجد).</li>
+        <li>أدخل الرمز الافتراضي <strong>1234</strong>، وسيطلب منك التطبيق فوراً تغييره لرمز سري خاص بك.</li>
+        <li>من تبويب <strong>المسجد والموقع</strong> اختر مسجدك من القائمة أو عدّل الإحداثيات والدقائق.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="box-gold">
+    <h3>ج) ربط جوال الإمام للتحكم في الشاشة عن بُعد (من المسجد أو من البيت)</h3>
+    <ol>
+      <li>في تلفاز المسجد، ادخل <strong>الإعدادات ← تبويب «رمضان وحمائم»</strong>: سيظهر لك رمز ربط فريد (مثل <code>MSJ-7K4P9M</code>) ومعه <strong>رمز QR</strong>.</li>
+      <li>امسح هذا الرمز بكاميرا جوالك، واضغط <strong>«تسجيل الدخول بحساب Google (Gmail)»</strong> (يُربط المسجد بحسابك وحده).</li>
+      <li>من الآن فصاعداً، عدّل الإعلانات أو ورد التراويح أو سؤال المسجد من جوالك واضغط <strong>«حفظ»</strong>، فتتحدث شاشة التلفاز تلقائياً خلال 15 ثانية!</li>
+    </ol>
+  </div>
+
+  <h2>4. المحور التقني الخاص بمهندس/إطار الإعلام الآلي بالمديرية</h2>
+  <ul>
+    <li><strong>استلام وفحص المصدر المفتوح (Open Source):</strong> استعراض مستودع GitHub (<code>github.com/bachirofsat/shashat-masjidi</code>) ورخصة <code>MIT</code> وبنية مشروع Kotlin/Compose وملف قواعد الأمان <code>firestore.rules</code>.</li>
+    <li><strong>إعادة البناء المستقل:</strong> تجربة بناء ملف <code>APK</code> محلياً بأمر <code>gradle assembleRelease</code> للتأكد من خلو الكود من أي برمجيات دخيلة أو تتبّع.</li>
+    <li><strong>إدارة التحديثات المركزية:</strong> شرح كيفية رفع إصدار جديد عبر تحديث ملفي <code>shashat-masjidi.apk</code> و<code>version.json</code> ليصل تلقائياً لجميع شاشات مساجد الولاية.</li>
+  </ul>
+
+  <h2>5. شبكة تقييم جاهزية المتدرب (تُملأ في نهاية الورشة)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:8%;">الرقم</th>
+        <th>المهارة التطبيقية المطلوبة</th>
+        <th style="width:16%;">مُتقَنة ✅</th>
+        <th style="width:20%;">تحتاج مرافقة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>تثبيت التطبيق على TV Box باستخدام كود Downloader (6549653)</td><td>☐</td><td>☐</td></tr>
+      <tr><td>2</td><td>تغيير رمز PIN الافتراضي واختيار المسجد ومطابقة مواقيت الجلفة</td><td>☐</td><td>☐</td></tr>
+      <tr><td>3</td><td>ربط شاشة المسجد بجوال الإمام بحساب Gmail وإرسال إعلان تجريبي حي</td><td>☐</td><td>☐</td></tr>
+      <tr><td>4</td><td>إنشاء قناة واتساب للمسجد ولصق رابطها وتفعيل سؤال اليوم الرمضاني</td><td>☐</td><td>☐</td></tr>
+      <tr><td>5</td><td>تصدير نسخة احتياطية من الإعدادات وتشغيل التحديث التلقائي (OTA)</td><td>☐</td><td>☐</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box" style="margin-top:6px;">
+    <strong>المرافقة التقنية المستمرة بعد التكوين:</strong> يلتزم مطور المشروع (<strong>حميدي البشير — 0696380965</strong>) بتقديم مرافقة مجانية عبر الهاتف والواتساب لجميع أئمة المساجد النموذجية بولاية الجلفة طيلة فترة التجربة.
+  </div>
+
+  <div class="footer">
+    <span>الخطة التدريبية — مشروع «شاشة مسجدي» (إعداد: حميدي البشير — 0696380965)</span>
+    <span>مجاني في سبيل الله — صدقة جارية</span>
+  </div>
+</div>
+
+</body>
+</html>
