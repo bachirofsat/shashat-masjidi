@@ -384,6 +384,7 @@
 
     let allMosquesCatalog = null;
     let editingRegistryId = null;
+    let lastPastedName = "";
 
     function loadCatOverrides() {
       try { return JSON.parse(localStorage.getItem("masjidi_cat_overrides") || "{}"); }
@@ -479,38 +480,47 @@
               alert("الحافظة فارغة! انسخ اسم المسجد من خرائط قوقل أولاً (Ctrl+C).");
               return;
             }
+            if (clip === lastPastedName) {
+              if (!confirm(`⚠️ هذا نفس الاسم الذي لصقته سابقاً («${clip}»). هل أنت متأكد أن هذا المسجد يحمل نفس الاسم؟`)) {
+                return;
+              }
+            }
+            lastPastedName = clip;
             const overrides = loadCatOverrides();
             const prev = overrides[key] || {};
             overrides[key] = { ...prev, n: clip, c: prev.c ?? m.c, w: prev.w ?? m.w };
             saveCatOverrides(overrides);
             renderCatalog();
           } catch {
-            const manual = prompt("الصق اسم المسجد هنا (Ctrl+V):", m.n === "مسجد بدون اسم" ? "" : m.n);
-            if (manual && manual.trim()) {
-              const overrides = loadCatOverrides();
-              const prev = overrides[key] || {};
-              overrides[key] = { ...prev, n: manual.trim(), c: prev.c ?? m.c, w: prev.w ?? m.w };
-              saveCatOverrides(overrides);
-              renderCatalog();
-            }
+            tr.querySelector(".act-edit").click();
           }
         });
         tr.querySelector(".act-edit").addEventListener("click", () => {
-          const newName = prompt("اكتب الاسم العربي الصحيح للمسجد:", m.n);
-          if (newName === null) return;
-          const newCommune = prompt("اكتب اسم البلدية:", m.c);
-          if (newCommune === null) return;
-          const newWilayaStr = prompt("رقم الولاية (1 إلى 69):", String(m.w));
-          if (newWilayaStr === null) return;
-          const nw = Math.max(1, Math.min(69, parseInt(newWilayaStr, 10) || m.w));
-          const overrides = loadCatOverrides();
-          overrides[key] = {
-            n: newName.trim() || m.n,
-            c: newCommune.trim() || m.c,
-            w: nw
+          const nameCell = tr.children[0];
+          const communeCell = tr.children[1];
+          const curName = m.n === "مسجد بدون اسم" ? "" : m.n;
+          nameCell.innerHTML = `<input type="text" class="inline-name" value="${curName.replace(/"/g, '&quot;')}" placeholder="اكتب أو الصق اسم المسجد (Ctrl+V)" style="padding:6px 8px;font-size:0.88rem;" />`;
+          communeCell.innerHTML = `<input type="text" class="inline-commune" value="${m.c.replace(/"/g, '&quot;')}" style="padding:6px 8px;font-size:0.85rem;width:110px;" />`;
+          const inpName = nameCell.querySelector(".inline-name");
+          const inpCom = communeCell.querySelector(".inline-commune");
+          const editBtn = tr.querySelector(".act-edit");
+          editBtn.textContent = "💾 حفظ";
+          editBtn.className = "btn btn-gold act-save-inline";
+          const saveInline = () => {
+            const newN = inpName.value.trim() || m.n;
+            const newC = inpCom.value.trim() || m.c;
+            const overrides = loadCatOverrides();
+            const prev = overrides[key] || {};
+            overrides[key] = { ...prev, n: newN, c: newC, w: prev.w ?? m.w };
+            saveCatOverrides(overrides);
+            renderCatalog();
           };
-          saveCatOverrides(overrides);
-          renderCatalog();
+          editBtn.replaceWith(editBtn.cloneNode(true));
+          tr.querySelector(".act-save-inline").addEventListener("click", saveInline);
+          inpName.addEventListener("keydown", (ev) => { if (ev.key === "Enter") saveInline(); });
+          inpCom.addEventListener("keydown", (ev) => { if (ev.key === "Enter") saveInline(); });
+          inpName.focus();
+          inpName.select();
         });
         tr.querySelector(".act-del").addEventListener("click", () => {
           if (!confirm(`هل تريد حذف «${m.n}» من قائمة العرض؟`)) return;
