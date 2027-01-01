@@ -425,7 +425,7 @@
         .filter((m) => !deleted[catKey(m)])
         .map((m) => {
           const ov = overrides[catKey(m)];
-          return ov ? { ...m, n: ov.n ?? m.n, c: ov.c ?? m.c } : m;
+          return ov ? { ...m, n: ov.n ?? m.n, c: ov.c ?? m.c, w: ov.w ?? m.w } : m;
         })
         .filter((m) => {
           if (wNum > 0 && m.w !== wNum) return false;
@@ -455,9 +455,10 @@
             </a>
           </td>
           <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-gold act-adopt" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">➕ اعتماد</button>
-            <button type="button" class="btn btn-outline act-edit" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">✏️ تعديل</button>
-            <button type="button" class="btn btn-danger act-del" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">🗑️ حذف</button>
+            <button type="button" class="btn btn-gold act-adopt" style="margin:0 2px;padding:5px 8px;font-size:0.78rem;">➕ اعتماد</button>
+            <button type="button" class="btn btn-outline act-paste" style="margin:0 2px;padding:5px 8px;font-size:0.78rem;" title="لصق الاسم المنسوخ من خرائط قوقل وحفظه فوراً">📋 لصق الاسم</button>
+            <button type="button" class="btn btn-outline act-edit" style="margin:0 2px;padding:5px 8px;font-size:0.78rem;">✏️ تعديل</button>
+            <button type="button" class="btn btn-danger act-del" style="margin:0 2px;padding:5px 8px;font-size:0.78rem;">🗑️ حذف</button>
           </td>
         `;
         tr.querySelector(".act-adopt").addEventListener("click", () => {
@@ -471,15 +472,42 @@
           $("mosqueRegistryForm").scrollIntoView({ behavior: "smooth" });
           showStatus("regStatusMsg", `تم نقل بيانات «${m.n}» إلى استمارة السجل الرسمي — عدّل ما تشاء واضغط «إضافة».`);
         });
+        tr.querySelector(".act-paste").addEventListener("click", async () => {
+          try {
+            const clip = (await navigator.clipboard.readText() || "").trim();
+            if (!clip) {
+              alert("الحافظة فارغة! انسخ اسم المسجد من خرائط قوقل أولاً (Ctrl+C).");
+              return;
+            }
+            const overrides = loadCatOverrides();
+            const prev = overrides[key] || {};
+            overrides[key] = { ...prev, n: clip, c: prev.c ?? m.c, w: prev.w ?? m.w };
+            saveCatOverrides(overrides);
+            renderCatalog();
+          } catch {
+            const manual = prompt("الصق اسم المسجد هنا (Ctrl+V):", m.n === "مسجد بدون اسم" ? "" : m.n);
+            if (manual && manual.trim()) {
+              const overrides = loadCatOverrides();
+              const prev = overrides[key] || {};
+              overrides[key] = { ...prev, n: manual.trim(), c: prev.c ?? m.c, w: prev.w ?? m.w };
+              saveCatOverrides(overrides);
+              renderCatalog();
+            }
+          }
+        });
         tr.querySelector(".act-edit").addEventListener("click", () => {
           const newName = prompt("اكتب الاسم العربي الصحيح للمسجد:", m.n);
           if (newName === null) return;
           const newCommune = prompt("اكتب اسم البلدية:", m.c);
           if (newCommune === null) return;
+          const newWilayaStr = prompt("رقم الولاية (1 إلى 69):", String(m.w));
+          if (newWilayaStr === null) return;
+          const nw = Math.max(1, Math.min(69, parseInt(newWilayaStr, 10) || m.w));
           const overrides = loadCatOverrides();
           overrides[key] = {
             n: newName.trim() || m.n,
-            c: newCommune.trim() || m.c
+            c: newCommune.trim() || m.c,
+            w: nw
           };
           saveCatOverrides(overrides);
           renderCatalog();
