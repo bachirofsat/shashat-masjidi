@@ -243,7 +243,7 @@
 
       <!-- Full Algeria Mosques Database (8,012 mosques from export.geojson) -->
       <div id="catalogCard" class="card hidden">
-        <h2>🗄️ 3. قاعدة مساجد الجزائر الكاملة (8,012 مسجداً — OpenStreetMap)</h2>
+        <h2>🗄️ 3. قاعدة مساجد الجزائر الكاملة (8,123 مسجداً — OpenStreetMap)</h2>
         <p style="font-size:0.86rem;color:var(--muted);margin-top:0">
           تُصفّى هذه القاعدة تلقائياً حسب الولاية المختارة أعلاه. يمكنك <strong>تعديل اسم أي مسجد</strong> (مثل تعريب الأسماء الفرنسية) أو <strong>حذف المكررات</strong> أو ضغط <strong>«اعتماد»</strong> لإضافته للسجل الرسمي للمديرية.
         </p>
@@ -435,10 +435,10 @@
       const list = getFilteredCatalog();
       const wNum = parseInt(activeWilayaId, 10) || 0;
       const scopeLabel = wNum === 0 ? "كافة ولايات الجزائر (58 ولاية)" : `الولاية رقم ${activeWilayaId}`;
-      $("catCountInfo").textContent = `النتائج في ${scopeLabel}: ${list.length} مسجداً (يُعرض أول 150 نتيجة للسرعة)`;
+      $("catCountInfo").textContent = `النتائج في ${scopeLabel}: ${list.length} مسجداً (يُعرض أول 350 نتيجة للسرعة)`;
       const tbody = $("catalogTableBody");
       tbody.innerHTML = "";
-      list.slice(0, 150).forEach((m) => {
+      list.slice(0, 350).forEach((m) => {
         const key = catKey(m);
         const tr = document.createElement("tr");
         tr.innerHTML = `
