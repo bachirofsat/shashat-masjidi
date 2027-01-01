@@ -448,7 +448,12 @@
         tr.innerHTML = `
           <td><strong>${m.n}</strong></td>
           <td>${m.c}</td>
-          <td style="direction:ltr;">${m.lat}, ${m.lng}</td>
+          <td style="direction:ltr;white-space:nowrap;">
+            <a href="https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}" target="_blank" rel="noopener"
+               style="color:#8ef5b4;text-decoration:none;font-weight:700;" title="فتح الموقع في خرائط قوقل">
+               📍 ${m.lat}, ${m.lng}
+            </a>
+          </td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-gold act-adopt" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">➕ اعتماد</button>
             <button type="button" class="btn btn-outline act-edit" style="margin:0 2px;padding:5px 9px;font-size:0.78rem;">✏️ تعديل</button>
