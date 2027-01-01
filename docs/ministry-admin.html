@@ -310,7 +310,11 @@
       ["42", "42 — تيبازة"], ["43", "43 — ميلة"], ["44", "44 — عين الدفلى"], ["45", "45 — النعامة"],
       ["46", "46 — عين تموشنت"], ["47", "47 — غرداية"], ["48", "48 — غليزان"], ["49", "49 — تيميمون"],
       ["50", "50 — برج باجي مختار"], ["51", "51 — أولاد جلال"], ["52", "52 — بني عباس"], ["53", "53 — عين صالح"],
-      ["54", "54 — عين قزام"], ["55", "55 — تقرت"], ["56", "56 — جانت"], ["57", "57 — المغير"], ["58", "58 — المنيعة"]
+      ["54", "54 — عين قزام"], ["55", "55 — تقرت"], ["56", "56 — جانت"], ["57", "57 — المغير"], ["58", "58 — المنيعة"],
+      ["59", "59 — آفلو (تقسيم 2026)"], ["60", "60 — بريكة (تقسيم 2026)"], ["61", "61 — القنطرة (تقسيم 2026)"],
+      ["62", "62 — بئر العاتر (تقسيم 2026)"], ["63", "63 — العريشة (تقسيم 2026)"], ["64", "64 — قصر الشلالة (تقسيم 2026)"],
+      ["65", "65 — مديرية ولاية عين وسارة (تقسيم 2026)"], ["66", "66 — مديرية ولاية مسعد (تقسيم 2026)"],
+      ["67", "67 — قصر البخاري (تقسيم 2026)"], ["68", "68 — مديرية ولاية بوسعادة (تقسيم 2026)"], ["69", "69 — الأبيض سيدي الشيخ (تقسيم 2026)"]
     ];
 
     const app = initializeApp(firebaseConfig);
@@ -434,7 +438,7 @@
     function renderCatalog() {
       const list = getFilteredCatalog();
       const wNum = parseInt(activeWilayaId, 10) || 0;
-      const scopeLabel = wNum === 0 ? "كافة ولايات الجزائر (58 ولاية)" : `الولاية رقم ${activeWilayaId}`;
+      const scopeLabel = wNum === 0 ? "كافة ولايات الجزائر (69 ولاية — تقسيم 2026)" : `الولاية رقم ${activeWilayaId}`;
       $("catCountInfo").textContent = `النتائج في ${scopeLabel}: ${list.length} مسجداً (يُعرض أول 350 نتيجة للسرعة)`;
       const tbody = $("catalogTableBody");
       tbody.innerHTML = "";
@@ -619,7 +623,7 @@
       const isEdit = Boolean(editingRegistryId);
       const entryId = editingRegistryId || ("M_" + activeWilayaId + "_" + Date.now());
       const existing = isEdit ? registryEntries.find((x) => x.id === editingRegistryId) : null;
-      const wCode = existing ? existing.wilayaCode : Math.max(1, Math.min(58, parseInt(activeWilayaId, 10) || 17));
+      const wCode = existing ? existing.wilayaCode : Math.max(1, Math.min(69, parseInt(activeWilayaId, 10) || 17));
       const payload = {
         adminUid: currentUser.uid,
         updatedAt: Date.now(),

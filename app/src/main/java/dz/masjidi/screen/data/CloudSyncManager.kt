@@ -159,7 +159,7 @@ class CloudSyncManager {
         current: MosqueSettings,
         lastAppliedCentralAt: Long
     ): CloudSyncResult {
-        val wilayaId = String.format("%02d", current.wilayaCode.coerceIn(1, 58))
+        val wilayaId = String.format("%02d", current.wilayaCode.coerceIn(1, 69))
         val candidates = listOf(wilayaId, "00")
         var newestFields: JSONObject? = null
         var newestUpdatedAt = lastAppliedCentralAt

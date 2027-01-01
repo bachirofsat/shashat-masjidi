@@ -353,6 +353,76 @@ object AlgeriaCommunes {
         WilayaItem(58, "المنيعة", listOf(
             CommuneItem("المنيعة", 30.5833, 2.8833),
             CommuneItem("حاسي القارة", 30.5667, 2.8833)
+        )),
+        // التقسيم الإداري الجديد 2026 (القانون 26-06 والمرسوم الرئاسي 26-206)
+        WilayaItem(59, "آفلو", listOf(
+            CommuneItem("آفلو", 34.1128, 2.1023),
+            CommuneItem("سبقاق", 34.0417, 2.1833),
+            CommuneItem("قلتة سيدي سعد", 34.2833, 1.9333)
+        )),
+        WilayaItem(60, "بريكة", listOf(
+            CommuneItem("بريكة", 35.3890, 5.3658),
+            CommuneItem("بيطام", 35.2917, 5.3750),
+            CommuneItem("مدوكال", 35.3167, 5.2167)
+        )),
+        WilayaItem(61, "القنطرة", listOf(
+            CommuneItem("القنطرة", 35.2239, 5.7064),
+            CommuneItem("عين زعطوط", 35.1417, 5.8333),
+            CommuneItem("الوطاية", 35.0250, 5.6500)
+        )),
+        WilayaItem(62, "بئر العاتر", listOf(
+            CommuneItem("بئر العاتر", 34.7449, 8.0602),
+            CommuneItem("العقلة المالحة", 34.9167, 7.8167),
+            CommuneItem("نقرين", 34.4833, 7.5167)
+        )),
+        WilayaItem(63, "العريشة", listOf(
+            CommuneItem("العريشة", 34.2225, -1.2586),
+            CommuneItem("سبدو", 34.6333, -1.3333),
+            CommuneItem("القور", 34.6167, -1.1667)
+        )),
+        WilayaItem(64, "قصر الشلالة", listOf(
+            CommuneItem("قصر الشلالة", 35.2122, 2.3189),
+            CommuneItem("سرغين", 35.2500, 2.4833),
+            CommuneItem("زمالة الأمير عبد القادر", 34.8833, 2.3167)
+        )),
+        WilayaItem(65, "عين وسارة", listOf(
+            CommuneItem("عين وسارة", 35.4489, 2.9044),
+            CommuneItem("قرنيني", 35.4167, 2.7500),
+            CommuneItem("البيرين", 35.6333, 3.2250),
+            CommuneItem("بنهار", 35.5167, 3.1333),
+            CommuneItem("سيدي لعجال", 35.4667, 2.5333),
+            CommuneItem("الخميس", 35.5667, 2.6167),
+            CommuneItem("حاسي فدول", 35.5333, 2.3833),
+            CommuneItem("حد الصحاري", 35.3667, 3.3667),
+            CommuneItem("بويرة الأحدب", 35.3167, 3.2333),
+            CommuneItem("عين فقة", 35.4333, 3.4500)
+        )),
+        WilayaItem(66, "مسعد", listOf(
+            CommuneItem("مسعد", 34.1543, 3.5031),
+            CommuneItem("سد رحال", 33.9500, 3.2667),
+            CommuneItem("فيض البطمة", 34.5000, 3.8000),
+            CommuneItem("قطارة", 33.8333, 3.6333),
+            CommuneItem("سلمانة", 34.1000, 3.7000),
+            CommuneItem("أم العظام", 33.4700, 4.4420),
+            CommuneItem("دلدول", 34.0500, 3.3667),
+            CommuneItem("عمورة", 34.3333, 3.9167)
+        )),
+        WilayaItem(67, "قصر البخاري", listOf(
+            CommuneItem("قصر البخاري", 35.8889, 2.7491),
+            CommuneItem("بوغار", 35.9000, 2.7000),
+            CommuneItem("الشهبونية", 35.5333, 2.6000)
+        )),
+        WilayaItem(68, "بوسعادة", listOf(
+            CommuneItem("بوسعادة", 35.2092, 4.1794),
+            CommuneItem("الهامل", 35.1333, 4.0833),
+            CommuneItem("عين الملح", 34.8414, 4.1638),
+            CommuneItem("سيدي عامر", 35.0667, 4.1000),
+            CommuneItem("عين الريش", 34.6833, 4.1000)
+        )),
+        WilayaItem(69, "الأبيض سيدي الشيخ", listOf(
+            CommuneItem("الأبيض سيدي الشيخ", 32.8930, 0.5484),
+            CommuneItem("بوسمغون", 32.8667, 0.0167),
+            CommuneItem("بريزينة", 33.1000, 1.2667)
         ))
     )
 

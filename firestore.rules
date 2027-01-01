@@ -50,8 +50,8 @@ rules_version = '2';
 //   - tahajjudTimeText: string (0..20 chars) - Tahajjud time display text
 //
 // Collection: directorates
-// Document ID: ^(00|0[1-9]|[1-4][0-9]|5[0-8])$
-// Description: Official non-PII Central Ministry ("00") and Wilaya ("01".."58")
+// Document ID: ^(00|0[1-9]|[1-5][0-9]|6[0-9])$
+// Description: Official non-PII Central Ministry ("00") and Wilaya ("01".."69")
 //              directives managed exclusively by verified Central Ministry /
 //              Directorate Admin accounts (isCentralAdmin()).
 //              Mosque TV Boxes read exact documents by wilayaId via REST API.
@@ -59,7 +59,7 @@ rules_version = '2';
 // Fields (all 9 required; no extraneous fields permitted):
 //   - adminUid: string (1..128 chars, immutable; must equal request.auth.uid on create)
 //   - updatedAt: int (> 0) - last update timestamp in epoch milliseconds
-//   - wilayaCode: int (0..58, immutable; must match wilayaId) - 0 for National Ministry, 1..58 for Algerian Wilayas
+//   - wilayaCode: int (0..69, immutable; must match wilayaId) - 0 for National Ministry, 1..69 for Algerian Wilayas
 //   - directorateName: string (1..160 chars) - official directorate or ministry name
 //   - officialAnnouncement: string (0..1000 chars) - official announcement text
 //   - officialZakatFitrDzd: string (0..40 chars) - official Zakat Al-Fitr amount text
@@ -76,7 +76,7 @@ rules_version = '2';
 // Fields (all 11 required; no extraneous fields permitted):
 //   - adminUid: string (1..128 chars, immutable; must equal request.auth.uid on create)
 //   - updatedAt: int (> 0) - last update timestamp in epoch milliseconds
-//   - wilayaCode: int (1..58, immutable) - Algerian Wilaya code
+//   - wilayaCode: int (1..69, immutable) - Algerian Wilaya code
 //   - mosqueName: string (1..120 chars) - official mosque name
 //   - communeName: string (1..80 chars) - Algerian commune name
 //   - category: string (1..50 chars) - mosque category
@@ -132,17 +132,17 @@ service cloud.firestore {
       return mosqueId is string && mosqueId.matches('^MSJ-[A-Z0-9]{6,12}$');
     }
 
-    // Validate wilaya document ID ("00" for National Ministry, "01".."58" for Algerian Wilayas)
+    // Validate wilaya document ID ("00" for National Ministry, "01".."69" for Algerian Wilayas)
     function isValidWilayaId(wilayaId) {
       return wilayaId is string &&
-             (wilayaId.matches('^00$') || wilayaId.matches('^(0[1-9]|[1-4][0-9]|5[0-8])$'));
+             (wilayaId.matches('^00$') || wilayaId.matches('^(0[1-9]|[1-5][0-9]|6[0-9])$'));
     }
 
     // Verify numeric wilayaCode matches zero-padded string wilayaId
     function wilayaCodeMatchesId(wilayaCode, wilayaId) {
       return (wilayaId == '00' && wilayaCode == 0) ||
              (wilayaCode >= 1 && wilayaCode <= 9 && wilayaId == '0' + string(wilayaCode)) ||
-             (wilayaCode >= 10 && wilayaCode <= 58 && wilayaId == string(wilayaCode));
+             (wilayaCode >= 10 && wilayaCode <= 69 && wilayaId == string(wilayaCode));
     }
 
     // Validate directorate_mosques document ID format
@@ -283,7 +283,7 @@ service cloud.firestore {
              data.keys().hasAll(directorateAllowedFields()) &&
              isValidString(data.adminUid, 1, 128) &&
              data.updatedAt is int && data.updatedAt > 0 &&
-             isValidIntRange(data.wilayaCode, 0, 58) &&
+             isValidIntRange(data.wilayaCode, 0, 69) &&
              wilayaCodeMatchesId(data.wilayaCode, wilayaId) &&
              isValidString(data.directorateName, 1, 160) &&
              isValidString(data.officialAnnouncement, 0, 1000) &&
@@ -314,7 +314,7 @@ service cloud.firestore {
              data.keys().hasAll(directorateMosqueAllowedFields()) &&
              isValidString(data.adminUid, 1, 128) &&
              data.updatedAt is int && data.updatedAt > 0 &&
-             isValidIntRange(data.wilayaCode, 1, 58) &&
+             isValidIntRange(data.wilayaCode, 1, 69) &&
              isValidString(data.mosqueName, 1, 120) &&
              isValidString(data.communeName, 1, 80) &&
              isValidString(data.category, 1, 50) &&
@@ -355,7 +355,7 @@ service cloud.firestore {
     }
 
     match /directorates/{wilayaId} {
-      // Mosque TV Boxes read official non-PII Ministry ("00") or Wilaya ("01".."58") directives by exact ID.
+      // Mosque TV Boxes read official non-PII Ministry ("00") or Wilaya ("01".."69") directives by exact ID.
       allow get: if isValidWilayaId(wilayaId);
 
       // Verified Central Admin or owning authenticated admin may list directorate documents.
